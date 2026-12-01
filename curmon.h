@@ -78,11 +78,15 @@ typedef struct {
   uint8_t poison_mode_1; // this one is also assigned from permon.good_hand
   // 33
   uint8_t unknown33;
-  // 34
+  // 34: This variable is not used for anything
+  // -1 if last attack did no damage
+  // 1 if last attack did damage
+  // 1 is Melkthrop is afraid of you
+  // 0 after moving
   int8_t unknown34;
   // 35
   uint8_t stink_lines;
-  // 36
+  // 36: completely unused
   uint8_t unknown36;
   // 37: Chance out of 100 to find a hidden object
   uint8_t perception;
@@ -206,8 +210,10 @@ typedef struct {
   uint8_t intelligence_routine;
   // 32
   uint8_t poison_mode_1; // this one is assigned another value from a poison mode
-  // 33-34
-  uint8_t unknown33[2];
+  // 33
+  uint8_t unknown33;
+  // 34
+  uint8_t unknown34;
   // 35
   uint8_t stink_lines;
   // 36
@@ -238,15 +244,15 @@ typedef struct {
   // 48: an exit (object ID) that a creature is heading for
   uint8_t unknown48;
   // 49
-  uint8_t gold_amount;
+  uint8_t unknown49;
   // 50
   uint8_t physical_strength;
   // 51
   uint8_t magic_level;
   // 52
-  uint8_t seekshard_imprinted_room;
+  uint8_t unknown52;
   // 53
-  uint8_t seekshard_imprinted_xy;
+  uint8_t unknown53;
   // 54
   uint8_t magic_mode_2;
   // 55

@@ -84,11 +84,15 @@ int damage(int pc, int level)
     return ERR_SUCCESS;
   }
 
-  if (pc > 3 && (c[31] > 3  || (c[38] && curmon[0][39] == pc)) && crum != 31) {
-    if (c[31] > 3 && c[52] == 0) {
+  // if (pc > 3 && (c[31] > 3  || (c[38] && curmon[0][39] == pc)) && crum != 31) {
+  if (IS_MONSTER(pc) && (new_c->intelligence_routine > 3 
+    || (new_c->controlled && player->unknown39 == pc)) && crum != 31) {
+
+    // if (c[31] > 3 && c[52] == 0) {
+    if (new_c->intelligence_routine > 3 && new_c->unknown52 == 0) {
       
       c[52] = 1;
-      new_c->seekshard_imprinted_room = 1;
+      new_c->unknown52 = 1;
 
       prnt("-> The %s shrieks in pain and fear!", w);
     }
@@ -116,7 +120,8 @@ int damage(int pc, int level)
   Vsync();
   vbl_animation_off();
 
-  if (pc < 4 || light || zline[x][y].unknown5 > 0) {
+  // if (pc < 4 || light || zline[x][y].unknown5 > 0) {
+  if (IS_CHARACTER(pc) || light || zline[x][y].unknown5 > 0) {
     // Magic "splat" mark
     blt(&bitmap[128], 16 * x, 16 * y);
   }

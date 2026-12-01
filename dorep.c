@@ -84,7 +84,7 @@ void dorep()
       textsix(1, 259, 1 + (8 * j), strlen(scratch), scratch);
 
       c[33] = j;
-      new_c->unknown33[0] = j;
+      new_c->unknown33 = j;
 
       i = (c[1] * 4) / (c[2]);
 

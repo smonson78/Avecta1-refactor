@@ -189,9 +189,10 @@ void trapres(int pc, int type, int x, int y)
       break;
     } else {
       flash();
-      prnt("-> The ectoplasmic converter explodes, releasing a bewildering \
-flood of strange energy!  Ethereal shrieks, moans, and laughter can be heard \
-as the imprisoned souls are freed from the iesis chamber!");
+      prnt("-> The ectoplasmic converter explodes, releasing a bewildering "
+        "flood of strange energy!  Ethereal shrieks, moans, and laughter "
+        "can be heard as the imprisoned souls are freed from the iesis "
+        "chamber!");
       // blowup(crumobj[c[9]][6], crumobj[c[9]][7]);
       blowup(crumobj[c[9]].x, crumobj[c[9]].y);
       flash();
@@ -255,22 +256,25 @@ as the imprisoned souls are freed from the iesis chamber!");
       prnt("-> The door swings wide open!");
       activate_monsters(-1, 1, 12, 4);
       if (c[4] != 81) {
-        prnt("-> Eirik glowers for an instant and then laughs, a rare \
-thing among barbarians `You have the appearance of an orc! But then you were \
-never known for your beauty.'");
+        prnt("-> Eirik glowers for an instant and then laughs, a rare thing "
+          "among barbarians `You have the appearance of an orc! But then you "
+          "were never known for your beauty.'");
       }
 
-      prnt("-> Eirik smiles at %s in his enigmatic way.  `By the Gods! It is \
-good to see you, my old friend.  I was next on these foul creatures' dining \
-list.'  He waves his massive arm in disgust toward the remains of the ghouls.", s2);
+      prnt("-> Eirik smiles at %s in his enigmatic way.  `By the Gods! It is "
+        "good to see you, my old friend.  I was next on these foul creatures' "
+        "dining list.'  He waves his massive arm in disgust toward the "
+        "remains of the ghouls.", s2);
 
-      prnt("-> `Like a yearling deer I fell into Melkthrop's trap.  After the\
- thrall of his spell wore off I fashioned torches from the furniture, but I hav\
-e need of one of your weapons, a blade.  I seek revenge for my humiliation.'");
+      prnt("-> `Like a yearling deer I fell into Melkthrop's trap.  After the "
+        "thrall of his spell wore off I fashioned torches from the furniture, "
+        "but I have need of one of your weapons, a blade.  I seek revenge for "
+        "my humiliation.'");
 
-      prnt("-> Eirik's gaze turns as cold as the dark northern winters which \
-sired him, `Together, you and I, we can defeat this hellish creature Melkthrop \
-and escape this pit of evil.'  A wolfish grin spreads across his face.");
+      prnt("-> Eirik's gaze turns as cold as the dark northern winters which "
+        "sired him, `Together, you and I, we can defeat this hellish creature "
+        "Melkthrop and escape this pit of evil.'  A wolfish grin spreads "
+        "across his face.");
     }
     break;
 
@@ -283,8 +287,9 @@ and escape this pit of evil.'  A wolfish grin spreads across his face.");
 
     if (c[41] > 0) {
       if (pc == 0 || (pc > 0 && c[38])) {
-        prnt("-> The darkness seems to retreat for a moment, but then the torch %s is holding"
-          " goes out, as if the darkness was an evil presence!", s2);
+        prnt("-> The darkness seems to retreat for a moment, but then the "
+          "torch %s is holding goes out, as if the darkness was an evil "
+          "presence!", s2);
       }
 
       litetrol(x, y, 0);
@@ -312,9 +317,10 @@ and escape this pit of evil.'  A wolfish grin spreads across his face.");
     break;
 
   case 12: /* melkthrop's riddle guarding the black key */
-    prnt("-> An arrogant voice roars inside %s's head `You must answer the \
-following riddle! In the Dark I begin, Earth is my next, through the Abyss I \
-travel, to become Thanatos, in Hell I end without life.  What am I?'", s2);
+    prnt("-> An arrogant voice roars inside %s's head `You must answer the "
+      "following riddle! In the Dark I begin, Earth is my next, through the "
+      "Abyss I travel, to become Thanatos, in Hell I end without life. "
+      "What am I?'", s2);
     if (pc > 3 || !getword("death")) {
       prnt("-> The rune explodes, ending %s's wretched life!", s2);
       blowup(x, y);
@@ -343,7 +349,7 @@ travel, to become Thanatos, in Hell I end without life.  What am I?'", s2);
       prnt("-> Melkthrop laughs `You fool! You not harm Melkthrop without "
         "bad sword! Now I wait! Silly spell ends soon! Then I kill!'");
       curmon[j][52] = 1;
-      new_curmon[j].seekshard_imprinted_room = 1;
+      new_curmon[j].unknown52 = 1;
       break;
     }
 
@@ -352,17 +358,17 @@ travel, to become Thanatos, in Hell I end without life.  What am I?'", s2);
         "protection! Gondrath helps me! Your silly spell won't last forever! "
         "Then I kill you and take bad sword!'");
       curmon[j][49] = 1;
-      new_curmon[j].gold_amount = 1;
+      new_curmon[j].unknown49 = 1;
       break;
     }
 
     c = curmon[j];
     new_c = &new_curmon2[j];
 
-    if (curmon[pc][45] == OBJECT_BROADSWORD && specbuf.ectoplasmic_converter_exploded == 1) {
+    // if (curmon[pc][45] == OBJECT_BROADSWORD && specbuf.ectoplasmic_converter_exploded == 1) {
+    if (new_curmon2[pc].player.good_hand == OBJECT_BROADSWORD && specbuf.ectoplasmic_converter_exploded == 1) {
       curmon[pc][34] = 1;
-      new_curmon2[pc].monster.unknown33[1] = 1;
-
+      new_curmon2[pc].monster.unknown34 = 1;
 
       if (c[1] > c[2] / 2) {
         prnt("-> `Melkthrop is afraid! Melkthrop is afraid!' wails the demon! "
@@ -893,25 +899,22 @@ travel, to become Thanatos, in Hell I end without life.  What am I?'", s2);
 
     specbuf.unknown39 = 1;
     if (player->sprite_id != SPRITE_PLAYER_NORMAL && !police) {
-      prnt("-> The bartender shrieks `I'll not be servin' no bloody orc! Guards! Guards!'", 
-        NULL, NULL, NULL, NULL, NULL, NULL);
+      prnt("-> The bartender shrieks `I'll not be servin' no bloody orc! Guards! Guards!'");
       police = 1;
       break;
     }
 
     if (police) {
-      prnt("-> The bartender growls `You're in a bit of a pickle now, mate.'", 
-        NULL, NULL, NULL, NULL, NULL, NULL);
+      prnt("-> The bartender growls `You're in a bit of a pickle now, mate.'");
       break;
     }
 
     switch (specbuf.unknown38) {
       case 0:
         activate_monsters(25, 3, 6, 4);
-        prnt("-> The bartender smiles and says ` 'ello, guv'nor! If I ain't \
-  mistaken yer name is %s. Me name is Red Jack. Yer room is ready! \
-  Up the stairs and at the far left.  Sleep well!'",
-            s2, NULL, NULL, NULL, NULL, NULL);
+        prnt("-> The bartender smiles and says ` 'ello, guv'nor! If I ain't "
+          "mistaken yer name is %s. Me name is Red Jack. Yer room is ready! "
+          "Up the stairs and at the far left.  Sleep well!'", s2);
         specbuf.unknown38 = 1;
         break;
 
@@ -919,37 +922,38 @@ travel, to become Thanatos, in Hell I end without life.  What am I?'", s2);
         if (c[49] < 10) {
           break;
         }
-        prnt("-> The bartender smiles and says `Will yer be 'avin' a wee \
-  drap, then?' and he pushes a large glass of potent ale toward %s.",
-            s2, NULL, NULL, NULL, NULL, NULL);
+        prnt("-> The bartender smiles and says `Will yer be 'avin' a wee "
+          "drap, then?' and he pushes a large glass of potent ale toward "
+          "%s.", s2);
         if (!getword("yes")) {
           prnt("-> The bartender shrugs `Suit yerself, mate.'");
           break;
         }
 
-        prnt("-> %s accepts the ale and quaffs it down, while the bartender \
-  watches expectantly!",
-            s2, NULL, NULL, NULL, NULL, NULL);
-        prnt("-> The bartender grins `Pretty fine stuff, eh?' %s realizes \
-  it's time to pay for the ale.",
-            s2, NULL, NULL, NULL, NULL, NULL);
+        prnt("-> %s accepts the ale and quaffs it down, while the bartender "
+          "watches expectantly!", s2);
+        prnt("-> The bartender grins `Pretty fine stuff, eh?' %s realizes "
+          "it's time to pay for the ale.", s2);
+
       repeat:
         prnt("-> [How much?] ");
         instring(row, col, str, 3, 1);
         usedline = hold = 0;
         j = atoi(str);
-        if (j > c[49]) {
-          prnt("-> The bartender laughs `Ah, come on! You don't 'ave that \
-  many gold pieces!'", NULL, NULL, NULL, NULL, NULL, NULL);
+        // if (j > c[49]) {
+        if (j > new_c->player.gold_amount) {
+          prnt("-> The bartender laughs `Ah, come on! You don't 'ave that "
+            "many gold pieces!'");
           goto repeat;
         }
       
         if (j <= 1) {
           if (j == 1) {
             c[49] -= 1;
-            new_c->monster.gold_amount--;
+            new_c->player.gold_amount--;
             prnt("-> The bartender sneers `Regular spendthrift, you are.'");
           }
+
           if (j <= 0) {
             prnt("-> The bartender roars `Like 'ell! You can just talk to the guards about "
               "all this! Guard! Guard!'", NULL, NULL, NULL, NULL, NULL, NULL);
@@ -957,12 +961,13 @@ travel, to become Thanatos, in Hell I end without life.  What am I?'", s2);
             j = 0;
             break;
           }
+
           specbuf.unknown38 = 3;
           break;
         }
 
         c[49] -= j;
-        new_c->monster.gold_amount -= j;
+        new_c->player.gold_amount -= j;
         
         if (j < 5 && j > 1) {
           prnt("-> The bartender accepts the money and puts it away, a slight look of "
@@ -976,28 +981,30 @@ travel, to become Thanatos, in Hell I end without life.  What am I?'", s2);
         break;
 
     case 2:
-      prnt("-> The bartender leans toward %s in a conspiratorial manner,\
- saying `By the way, there was a funny-lookin' fella in here askin' for ye.  I\
- believe 'e said 'is name was Leveth, or some such.  Looked a bit mean for\
- for my taste, 'e did.'",
-           s2, NULL, NULL, NULL, NULL, NULL);
-      prnt("-> The bartender continues `In point of fact, 'e looked like \
-a thrang, 'e did. So I told 'im, shove off, mate! I watched, and 'e limped \
-off toward the dump. Proper place for 'is sort, I think. Maybe the rats \
-will eat 'im.'", NULL, NULL, NULL, NULL, NULL, NULL);
-      prnt("-> `Ah, don't be worryin' yerself though. I didn't tell 'im \
-you was 'ere or what room you 'ad.  But you best be on yer toes! I \
-don't want to lose a fine customer such as yerself! Top o' the day!'", 
-        NULL, NULL, NULL, NULL, NULL, NULL);
+      prnt("-> The bartender leans toward %s in a conspiratorial manner, "
+        "saying `By the way, there was a funny-lookin' fella in here "
+        "askin' for ye. I believe 'e said 'is name was Leveth, or some "
+        "such. Looked a bit mean for for my taste, 'e did.'", s2);
+
+      prnt("-> The bartender continues `In point of fact, 'e looked like "
+        "a thrang, 'e did. So I told 'im, shove off, mate! I watched, "
+        "and 'e limped off toward the dump. Proper place for 'is sort, "
+        "I think. Maybe the rats will eat 'im.'");
+
+      prnt("-> `Ah, don't be worryin' yerself though. I didn't tell 'im "
+        "you was 'ere or what room you 'ad.  But you best be on yer toes! "
+        "I don't want to lose a fine customer such as yerself! Top o' the "
+        "day!'");
+
       specbuf.unknown38 = 3;
       break;
 
     case 3:
-      prnt("-> The bartender smiles and says `Top o' the day, guv'nor!'", 
-        NULL, NULL, NULL, NULL, NULL, NULL);
+      prnt("-> The bartender smiles and says `Top o' the day, guv'nor!'");
+
       if (rnd(100) < 5) {
-        prnt("-> The bartender continues `And it's quite a bill you've \
-racked up 'ere.  Don't be walkin' out on me.", NULL, NULL, NULL, NULL, NULL, NULL);
+        prnt("-> The bartender continues `And it's quite a bill you've "
+          "racked up 'ere.  Don't be walkin' out on me.");
       }
       break;
     }
@@ -1155,28 +1162,27 @@ racked up 'ere.  Don't be walkin' out on me.", NULL, NULL, NULL, NULL, NULL, NUL
     prnt("-> The bag has ten gold pieces, which %s promptly pockets, while "
       "discarding the now empty bag!", s2, NULL, NULL, NULL, NULL, NULL);
     c[49] += 10;
-    new_c->monster.gold_amount += 10;
+    new_c->player.gold_amount += 10;
     break;
 
   case 46:
     if (c[10] != 1 || c[8] != OBJECT_BOURBON) {
       break;
     }
-    prnt("-> %s is knocked flat by the Old Scratch Bourbon! Lying on the \
-floor, eyes spinning, %s wonders if maybe Old Scratch himself didn't distill \
-the stuff!",
-         s2, s2, NULL, NULL, NULL, NULL);
+    prnt("-> %s is knocked flat by the Old Scratch Bourbon! Lying on the "
+      "floor, eyes spinning, %s wonders if maybe Old Scratch himself didn't "
+      "distill the stuff!", s2, s2);
+
     c[15] = 8;
     c[16] = 254;
     new_c->monster.command = ACTION_WAIT;
     new_c->monster.time_until_next_move = 254;
 
     if (activate_monsters(5, 6, x, y) > 0) {
-      prnt("-> And, of course, a pack of irate goblins, hearing the familiar \
-guzzling sound of whiskey being drunk, appear, as if by magic, beside %s! \
-`The rotten human drank our whiskey!' one of them shrieks! `It's pain \
-time!'",
-           s2, NULL, NULL, NULL, NULL, NULL);
+      prnt("-> And, of course, a pack of irate goblins, hearing the familiar "
+        "guzzling sound of whiskey being drunk, appear, as if by magic, "
+        "beside %s! `The rotten human drank our whiskey!' one of them "
+        "shrieks! `It's pain time!'", s2);
     }
     // No "break" here? Probably it falls through and gives you the bad breath message.
 
@@ -1184,9 +1190,8 @@ time!'",
     if (c[10] != 1 || (c[8] != OBJECT_BOURBON && c[8] != OBJECT_GARLIC_BUD)) {
       break;
     }
-    prnt("-> %s has really bad breath now, but then the creatures in the \
-abbey don't notice subtleties such as that.",
-         s2, NULL, NULL, NULL, NULL, NULL);
+    prnt("-> %s has really bad breath now, but then the creatures in the "
+      "abbey don't notice subtleties such as that.", s2);
     break;
 
   case 44:
@@ -1203,7 +1208,8 @@ abbey don't notice subtleties such as that.",
     for (i = 4; i < 12; i++) {
       c = curmon[i];
       new_c = &new_curmon2[i];
-      if (c[30] == crum) {
+      // if (c[30] == crum) {
+      if (new_c->player.current_room == crum) {
         break;
       }
     }
@@ -1213,7 +1219,8 @@ abbey don't notice subtleties such as that.",
     }
 
     c[31] = 7;
-    new_c->monster.intelligence_routine = 7;
+    // Clearly this is not an intelligence routine for the player.
+    new_c->player.intelligence_routine = 7;
 
     pass(i);
     undorep();
@@ -1233,17 +1240,17 @@ abbey don't notice subtleties such as that.",
       if (new_rumdata[50].room_oldxy == 0) {
         prnt("-> A hideous creature stirs! Its once proud clothes "
           "hang in tatters. Its mouth works slowly, as if every word were painful. `Weth"
-          "wicker's ... you have it ... must give it ... to me now.'",
-          NULL, NULL, NULL, NULL, NULL, NULL);
+          "wicker's ... you have it ... must give it ... to me now.'");
 
         flag2 = 1;
         goto prolog;
       }
 
     take:
-      prnt("-> `Please ... forgive me ... %s ... I must take ... the \
-book.' The ghastly vision waves its skeletal hands and Wethwicker's All the \
-World's Spells sails across the room to him in a ball of flame!", s2);
+      prnt("-> `Please ... forgive me ... %s ... I must take ... the book.' "
+        "The ghastly vision waves its skeletal hands and Wethwicker's All "
+        "the World's Spells sails across the room to him in a ball of flame!",
+        s2);
 
       fireball(x, y, 5, 4, 0);
       if (player->good_hand == OBJECT_MAGIC_TOME) {
@@ -1255,68 +1262,73 @@ World's Spells sails across the room to him in a ball of flame!", s2);
         player->other_hand = 0;
       }
 
-      prnt("-> As if from centuries of experience it opens the tome and \
-recites `Yog ... vradhe ... acka pranath ... ' A flame leaps from the page\
- and envelops the creature!", NULL, NULL, NULL, NULL, NULL, NULL);
+      prnt("-> As if from centuries of experience it opens the tome and "
+        "recites `Yog ... vradhe ... acka pranath ... ' A flame leaps from "
+        "the page and envelops the creature!");
+
       blowup(c[24], c[25]);
       permon[19].sprite_id = 121; // Red pants guy
       activate_monsters(19, 1, 5, 4);
-      prnt("-> Standing before %s is the real Leveth! `Well, well,' he chuckles\
-, `Now, to the business of finding this horrid creature Gondrath and expunging \
-it from the face of Avecta.  But first I must aid you.'", s2);
 
-      if (curmon[0][4] != 81) {
+      prnt("-> Standing before %s is the real Leveth! `Well, well,' he "
+        "chuckles, `Now, to the business of finding this horrid creature "
+        "Gondrath and expunging it from the face of Avecta. But first I must "
+        "aid you.'", s2);
+
+      // if (curmon[0][4] != 81) {
+      if (player->sprite_id != SPRITE_PLAYER_NORMAL) {
         prnt("-> Leveth adds, `And do get rid of that silly mask! "
           "It isn't Halloween, you know. You are likely to upset the locals, "
           "especially that bartender at the Red Lion. Orcs are most unpopular "
-          "in these parts.'", NULL, NULL, NULL, NULL, NULL, NULL);
+          "in these parts.'");
       }
 
-      prnt("-> `Now take this key!  It will open the way to the \
-dreaded lair of Melkthrop, which is in the ruins of the ancient abbey southeast\
- of Kilkaney.' He drops an odd colored key on the floor.", NULL, NULL, NULL, NULL, NULL, NULL);
+      prnt("-> `Now take this key!  It will open the way to the dreaded lair "
+        "of Melkthrop, which is in the ruins of the ancient abbey southeast "
+        "of Kilkaney.' He drops an odd colored key on the floor.");
 
- make(63, 1, 0, 0, 63, -1, 4, 3, 1);
+      make(63, 1, 0, 0, 63, -1, 4, 3, 1);
 
-      prnt("-> `After it took my body, Gondrath taunted me by telling me how \
-Melkthrop had lured Eirik to the abbey with Eventhal's Psychic Lure. And that \
-Melkthrop was in league with him and higher forces.' Leveth shudders, `I fear \
-for us all.'", NULL, NULL, NULL, NULL, NULL, NULL);
+      prnt("-> `After it took my body, Gondrath taunted me by telling me "
+        "how Melkthrop had lured Eirik to the abbey with Eventhal's Psychic "
+        "Lure. And that Melkthrop was in league with him and higher forces.' "
+        "Leveth shudders, `I fear for us all.'");
 
-prnt("-> `Eirik may still be alive, so hurry. The key, which I purchased \
-from a renegade goblin for such an emergency, will get you in, but it will not \
-get you out! What Melkthrop has done to the Abbey since inhabiting it I know \
-not.'", NULL, NULL, NULL, NULL, NULL, NULL);
+      prnt("-> `Eirik may still be alive, so hurry. The key, which I "
+        "purchased from a renegade goblin for such an emergency, will get "
+        "you in, but it will not get you out! What Melkthrop has done to "
+        "the Abbey since inhabiting it I know not.'");
 
-prnt("-> `Beware, Melkthrop is a tricky demon!  He has great \
-plans and, so Gondrath said, a strange device called an ectoplasmic converter. \
-I have an idea that Melkthrop is storing energy of horrible form in it.'", 
-NULL, NULL, NULL, NULL, NULL, NULL);
+      prnt("-> `Beware, Melkthrop is a tricky demon!  He has great plans "
+        "and, so Gondrath said, a strange device called an ectoplasmic "
+        "converter. I have an idea that Melkthrop is storing energy of "
+        "horrible form in it.'");
 
-prnt("-> Leveth chuckles, `Demons! They're so full of plots and \
-schemes that they very often confuse themselves into disaster. You do remem\
-ber my little escapade with that conceited demon Markrotog at the cavern called\
- the Gates of Hell? No? Oh, well.'", NULL, NULL, NULL, NULL, NULL, NULL);
+      prnt("-> Leveth chuckles, `Demons! They're so full of plots and "
+        "schemes that they very often confuse themselves into disaster. "
+        "You do remember my little escapade with that conceited demon "
+        "Markrotog at the cavern called the Gates of Hell? No? Oh, well.'");
 
-      prnt("-> `But, here, take this handy little device. It's gotten me out\
- of many a dangerous situation. I call it a seekshard.' He places a \
-strange-looking object on the floor beside him.", NULL, NULL, NULL, NULL, NULL, NULL);
+      prnt("-> `But, here, take this handy little device. It's gotten me "
+        "out of many a dangerous situation. I call it a seekshard.' He "
+        "places a strange-looking object on the floor beside him.");
 
       make(80, 1, 0, 0, 80, -1, 4, 4, 1);
 
-      prnt("-> `Melkthrop has been kidnapping the locals, and, it's important\
- to remember, spreading chaos. I'm afraid the appearance of this demon \
-Melkthrop is all part of the pattern of trouble afflicting the entire \
-continent of Avecta, in which I include Ebora.'");
+      prnt("-> `Melkthrop has been kidnapping the locals, and, it's "
+        "important to remember, spreading chaos. I'm afraid the appearance "
+        "of this demon Melkthrop is all part of the pattern of trouble "
+        "afflicting the entire continent of Avecta, in which I include Ebora.'");
 
-      prnt("-> He continues `I hope you succeed in getting rid of this demon.\
-  I'm sure we'll meet again!  But now I must go and attend to Gondrath! \
-Lord Vindroble awaits me in Viridistan, and he is ever full of surprises!'");
+      prnt("-> He continues `I hope you succeed in getting rid of this demon. "
+        "I'm sure we'll meet again!  But now I must go and attend to Gondrath! "
+        "Lord Vindroble awaits me in Viridistan, and he is ever full of "
+        "surprises!'");
 
-      prnt("-> As the old man disappears he says `Oh, by the way! Did I \
-ever tell you about the time that Lady Andernith and I were travelling through \
-Ebora, looking for a particular gem? It was...' Mercifully, he fades out. \
-%s grumbles `Leveth, always a windbag.'", s2);
+      prnt("-> As the old man disappears he says `Oh, by the way! Did I ever "
+        "tell you about the time that Lady Andernith and I were travelling "
+        "through Ebora, looking for a particular gem? It was...' Mercifully, "
+        "he fades out. %s grumbles `Leveth, always a windbag.'", s2);
 
       curmon[zline[5][4].monster][0] = 0;
       new_curmon[zline[5][4].monster].in_use = 0;
@@ -1345,12 +1357,16 @@ Ebora, looking for a particular gem? It was...' Mercifully, he fades out. \
         "forward, as if in a coma.");
       curmon[0][15] = 4;
       curmon[0][16] = 1;
-      curmon[0][26] = curmon[0][28] = 2;
-      curmon[0][27] = curmon[0][29] = 4;
+      curmon[0][26] = 2;
+      curmon[0][27] = 4;
+      curmon[0][28] = 2;
+      curmon[0][29] = 4;
       player->command = ACTION_MOVE;
       player->time_until_next_move = 1;
       player->dest_x = 2;
       player->dest_y = 4;
+      player->move_to_x = 2;
+      player->move_to_y = 2;
 
       break;
     }

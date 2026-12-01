@@ -179,7 +179,7 @@ int move_out(int pc)
   c[35] = 0;
   c[24] = c[28];
   c[25] = c[29];
-  new_c->unknown33[1] = 0;
+  new_c->unknown34 = 0;
   new_c->stink_lines = 0;
   new_c->x = new_c->move_to_x;
   new_c->y = new_c->move_to_y;

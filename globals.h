@@ -389,8 +389,20 @@ enum {
   ATTACK_MAGIC,
 };
 
-#define ROOM_LEVETH_MONOLOGUE 30
 #define ROOM_LEVETH_BEDROOM 29
+#define ROOM_LEVETH_MONOLOGUE 30
+#define ROOM_REAL_LEVETH_MONOLOGUE 31
+//#define ROOM_LEVETH_CORRIDOR 25
+//#define ROOM_KILKANEY_EXIT_PASSAGE 1
+//#define ROOM_KILKANEY_S_THOROUGHFARE 2
+//#define ROOM_KILKANEY_NW_CORNER 7
+//#define ROOM_KILKANEY_DUMP 13
+//#define ROOM_KILKANEY_SW_CORNER 14
+//#define ROOM_KILKANEY_SE_CORNER 24
+//#define ROOM_OUTSIDE_KILKANEY_N 48
+//#define ROOM_OUTSIDE_KILKANEY W 52
+//#define ROOM_OUTSIDE_KILKANEY 53
+//#define ROOM_OUTSIDE_KILKANEY_E 54
 #define ROOM_UNKNOWN1 127 // Something to do with leaving Kilkaney
 
 // Function return values - around the wrong way by modern standards

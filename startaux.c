@@ -115,7 +115,7 @@ int init(int flag) {
   player->good_hand = 0;
   player->intelligence_routine = 0;
   // new_c->poison_mode_1 - 0; // We're setting it again in a sec
-  //new_c->unknown33[0] = 0; // We're setting it again in a sec
+  //new_c->unknown33 = 0; // We're setting it again in a sec
   player->unknown34 = 0;
   player->stink_lines = 0;
   player->damage = 0;

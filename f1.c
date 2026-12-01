@@ -158,7 +158,10 @@ int attack_out(int pc)
     new_a->player.target_inventory = new_a->player.good_hand;
   }
 
+  // If attack dealt damage:
   if (base > roll && dam > 0) {
+    // If attacker was a monster, attacker used a poisonous attack, and target was not 
+    // already poisoned:
     // if (pc > 3 && a[40] == a[45] && t[47] == 0) {
     if (IS_MONSTER(pc) && new_a->monster.combat_stance == new_a->monster.poison_mode_2 
         && new_t->monster.poisoned == 0) {
@@ -168,7 +171,7 @@ int attack_out(int pc)
         pname : name[new_curmon2[new_a->monster.attack_target].monster.name_id]);
 
       // if (a[39] < 4) {
-      if (IS_CHARACTER(new_a->monster.attack_target)) {
+      if (!NEEDS_DEFINITE_ARTICLE(new_a->monster.attack_target)) {
         prnt("-> %s is envenomed!", w);
       } else {
         prnt("-> The %s is envenomed!", w);
@@ -178,7 +181,8 @@ int attack_out(int pc)
       new_t->monster.poisoned = 1;
     }
 
-    if (pc < 4) {
+    // if (pc < 4) {
+    if (IS_CHARACTER(pc)) {
       a[34] = 1;
       new_a->player.unknown34 = 1;
     }

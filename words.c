@@ -102,6 +102,7 @@ premises.",
 /* 11 */
 "-> The small room possesses a reasonably comfortable looking bed and a trunk.",
 "-> The small room possesses a reasonably comfortable looking bed and a trunk.",
+// 13 (dump)x
 "-> The Kilkaney dump is a horrid place, filled with garbage heaps of all \
 sorts. A terrible stench fills the air.",
 "-> This is a walkway through the somewhat seedier section of town.",

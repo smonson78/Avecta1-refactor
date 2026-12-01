@@ -176,8 +176,8 @@ int take_drop_in(int pc)
 int take_drop_out(int pc)
 {
   uint8_t *c = curmon[pc];
-  curmon_t *new_c = &new_curmon[pc];
-  curmon2_t *ch = &new_curmon2[pc];
+  curmon2_t *new_c = &new_curmon2[pc];
+  // curmon2_t *ch = &new_curmon2[pc];
 
   player_t *p = &players[pc];
 
@@ -194,7 +194,7 @@ int take_drop_out(int pc)
   debug_printf("> o7\n");
 
   c[18] = 7;
-  ch->monster.unknown18 = ACTION_TAKE_DROP;
+  new_c->monster.unknown18 = ACTION_TAKE_DROP;
 
   if (j > 0) {
     r = 0;
@@ -218,12 +218,12 @@ int take_drop_out(int pc)
 
     if (c[45] == c[8]) {
       c[45] = 0;
-      ch->player.good_hand = 0;
+      new_c->player.good_hand = 0;
     } else {
       //if (c[46] != OBJECT_TORCH && c[45] != 0 && c[46] == c[8]) {
       if (p->other_hand != OBJECT_TORCH && p->good_hand != 0 && p->other_hand == p->target_inventory) {
         c[46] = 0;
-        ch->player.other_hand = 0;
+        new_c->player.other_hand = 0;
       }
     }
 
@@ -232,11 +232,11 @@ int take_drop_out(int pc)
 
   if (j > 0 && k == 0) {
     c[9] = 0;
-    ch->monster.target_object = 0;
+    new_c->monster.target_object = 0;
 
     i = rumslot();
     // prnt("-> %s puts the %s down.", w1, obj[c[8]]);
-    prnt("-> %s puts the %s down.", w1, obj[ch->player.target_inventory]);
+    prnt("-> %s puts the %s down.", w1, obj[new_c->player.target_inventory]);
     // z = crumobj[i];
     z = &crumobj[i];
     
@@ -251,27 +251,28 @@ int take_drop_out(int pc)
     }
 
     //takeout(pc, c[8]);
-    takeout(pc, ch->monster.target_inventory);
+    takeout(pc, new_c->monster.target_inventory);
 
     //if (c[45] == c[8]) {
-    if (ch->player.good_hand == ch->player.target_inventory) {
+    if (new_c->player.good_hand == new_c->player.target_inventory) {
       c[45] = 0;
-      ch->player.good_hand = 0;
+      new_c->player.good_hand = 0;
     }
 
     //if (c[46] == c[8]) {
-    if (ch->player.other_hand == ch->player.target_inventory) {
+    if (new_c->player.other_hand == new_c->player.target_inventory) {
       c[46] = 0;
-      ch->player.other_hand = 0;
+      new_c->player.other_hand = 0;
     }
 
-    if (pc < 4 && c[32] == c[8]) {
+    // if (pc < 4 && c[32] == c[8]) {
+    if (IS_CHARACTER(pc) && c[32] == c[8]) {
       c[32] = 0;
-      new_c->poison_mode_1 = 0;
+      new_c->player.poison_mode_1 = 0;
       for (j = 1; j < 14; j++) {
         if (invnpc[pc][j] < 46 && invnpc[pc][j] > 40) {
           c[32] = invnpc[pc][j];
-          new_c->poison_mode_1 = invnpc[pc][j];
+          new_c->player.poison_mode_1 = invnpc[pc][j];
           break;
         }
       }
@@ -287,11 +288,11 @@ int take_drop_out(int pc)
     // z[8] = 1;
     // z[2] = z[3] = 0;
 
-    z->object_id = ch->player.target_inventory;
+    z->object_id = new_c->player.target_inventory;
     z->movable = 1;
     z->x = x;
     z->y = y;
-    z->nmsg = ch->player.target_inventory;
+    z->nmsg = new_c->player.target_inventory;
     z->hide = -1;
     z->visible = 1;
     z->trap = 0;
@@ -311,7 +312,7 @@ int take_drop_out(int pc)
     // for (k = 0; k < 20; k++) {
     for (k = 0; k < 19; k++) {
       // if (c[8] == 0) {
-      if (ch->player.target_inventory == 0) {
+      if (new_c->player.target_inventory == 0) {
         debug_printf("invtrig size was %d in take/drop command\n", k);
         break;
       }
@@ -322,7 +323,7 @@ int take_drop_out(int pc)
             t = trigval[triglist[l]];
             if ((t[0] & 16) && t[3] == 7) {
               // trapres(pc, t[5], c[24], c[25]);
-              trapres(pc, t[5], ch->player.x, ch->player.y);
+              trapres(pc, t[5], new_c->player.x, new_c->player.y);
             }
             triglist[l] = 0;
             triglist[0]--;
@@ -336,8 +337,8 @@ int take_drop_out(int pc)
   if (j > 0 && c[8] == 80) {
     c[52] = c[30];
     c[53] = x + (16 * y);
-    new_c->seekshard_imprinted_room = new_c->current_room;
-    new_c->seekshard_imprinted_xy = x + (16 * y);
+    new_c->player.seekshard_imprinted_room = new_c->monster.current_room;
+    new_c->player.seekshard_imprinted_xy = x + (16 * y);
 
     prnt("-> The seeking shard imprints the room!");
   }
@@ -345,8 +346,8 @@ int take_drop_out(int pc)
   if (j == 0) {
     // x = crumobj[c[9]][6];
     // y = crumobj[c[9]][7];
-    x = crumobj[c[9]].x;
-    y = crumobj[c[9]].y;
+    x = crumobj[new_c->monster.target_object].x;
+    y = crumobj[new_c->monster.target_object].y;
     if (!adjac(pc, x, y)) {
       return 1;
     }
@@ -359,13 +360,15 @@ int take_drop_out(int pc)
       return 1;
     }
 
-    l = (c[45] == 0 ? 0 : 1);
-    c[45 + l] = k;
+    // l = (c[45] == 0 ? 0 : 1);
+    l = new_c->player.good_hand == 0 ? 0 : 1;
     // Ugh
-    if (l == 0) {
-      new_c->poison_mode_2 = k;
+    c[45 + l] = k;
+    // Better:
+    if (new_c->player.good_hand == 0) {
+      new_c->player.good_hand = k;
     } else {
-      new_c->magic_mode_1 = k;
+      new_c->player.other_hand = k;
     }
 
     invtrap(k);
@@ -396,13 +399,13 @@ int take_drop_out(int pc)
     c[5] = x;
     c[6] = y;
     c[8] = k;
-    ch->monster.action_dest_x = x;
-    ch->monster.action_dest_y = y;
-    ch->monster.target_inventory = k;
+    new_c->monster.action_dest_x = x;
+    new_c->monster.action_dest_y = y;
+    new_c->monster.target_inventory = k;
 
     if (k < 46 && k > 40 && c[32] == 0) {
       c[32] = k;
-      new_c->poison_mode_1 = k;
+      new_c->monster.poison_mode_1 = k;
     }
 
     attack(pc, x, y);

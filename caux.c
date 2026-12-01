@@ -304,7 +304,7 @@ int sgetxy(int16_t *x, int16_t *y, int type, int top1, int bot, int *ret)
           if (mflag == 0 && mode && z->monster > 3 && (z->unknown5 > 0 || light) 
              && new_curmon[z->monster].intelligence_routine < 4 ) {
             // mflag = curmon[z[2]][33];
-            mflag = new_curmon[z->monster].unknown33[0];
+            mflag = new_curmon[z->monster].unknown33;
             Vsync();
             toggle(32, mflag, 7);             
           }
