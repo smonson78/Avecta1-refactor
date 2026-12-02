@@ -101,6 +101,7 @@ void rumdraw(char *pan)
 
   // c must be uint8_t or else we'll crash
   uint8_t *c;
+  curmon2_t *new_c;
   room_object_t *object;
 
   // uint8_t *r = rumdata[crum];
@@ -125,6 +126,12 @@ void rumdraw(char *pan)
       debug_printf("    position: (%d, %d)\n", object->x, object->y);
       if (!object->visible) {
         debug_printf("    (invisible)\n");
+      }
+      if (object->trap) {
+        debug_printf("    (trap %d)\n", object->trap);
+      }
+      if (object->target) {
+        debug_printf("    (target %d)\n", object->target);
       }
     }
   }
@@ -179,16 +186,22 @@ void rumdraw(char *pan)
 
   // debug_printf("-- rumdraw did triglist setup\n");
 
-  // Something about invisible traps
+  // Inventory traps
   for (i = 0; i < 4; i++) {
     c = curmon[i];
+    new_c = &new_curmon2[i];
     
-    if (c[45] > 40 && c[45] < 81) {
-      invtrap(c[45]);
+    // Anything that can be picked up (except torch)
+    // if (c[45] > 40 && c[45] < 81) {
+    if (new_c->player.good_hand > OBJECT_DEAD_EIRIK && new_c->player.good_hand < OBJECT_TORCH) {
+      // invtrap(c[45]);
+      invtrap(new_c->player.good_hand);
     }
     
-    if (c[46] > 40 && c[46] < 81) {
-      invtrap(c[46]);
+    // if (c[46] > 40 && c[46] < 81) {
+    if (new_c->player.other_hand > OBJECT_DEAD_EIRIK && new_c->player.other_hand < OBJECT_TORCH) {
+      // invtrap(c[46]);
+      invtrap(new_c->player.other_hand);
     }
     
     c = invnpc[i];
@@ -197,6 +210,7 @@ void rumdraw(char *pan)
       continue;
     }
 
+    // Check [1] to [13] for inventory traps
     for (j = 1; j < 14; j++) {
       if (c[j] == 0) {
         continue;
@@ -205,7 +219,7 @@ void rumdraw(char *pan)
     }
   }
 
-  // debug_printf("-- rumdraw handled invisible traps\n");
+  // debug_printf("-- rumdraw handled inventory traps\n");
 
   int x, y;
 
@@ -440,7 +454,8 @@ void rumdraw(char *pan)
     // We may be looking at rumdata[0] as a [52][3] of these. 
 
     // They've walked off the board apparently
-    if (x > 15 || y > 7) {
+    // if (x > 15 || y > 7) {
+    if (x >= MAP_SIZE_X || y >= MAP_SIZE_Y) {
       continue;
     }
 
@@ -479,7 +494,7 @@ void rumdraw(char *pan)
     x = specbuf.wallfire_xy % 16;
     y = specbuf.wallfire_xy / 16;
 
-    // This is indicating an area of one space around whatever's at (x, y)
+    // This is indicating an area of one space around (x, y)
     for(i = x - 1; i < x + 2; i++) {
       for (j = y - 1; j < y + 2; j++) {
         zline_t *z = &zline[i][j];
@@ -496,23 +511,31 @@ void rumdraw(char *pan)
   // Check all NPCs and monsters
   for (i = 1; i < 12; i++) {
     c = curmon[i];
-    curmon_t *new_c = &new_curmon[i];
+    new_c = &new_curmon2[i];
 
-    if (c[0] == 1 && c[30] == crum) {
-      x1 = c[24];
-      y1 = c[25];
-      j = xmon(c[30], c[4], x1, y1);
+    // if (c[0] == 1 && c[30] == crum) {
+    if (new_c->monster.in_use == 1 && new_c->monster.current_room == crum) {
+      // x1 = c[24];
+      // y1 = c[25];
+      x1 = new_c->monster.x;
+      y1 = new_c->monster.y;
+
+      // j = xmon(c[30], c[4], x1, y1);
+      j = xmon(new_c->monster.current_room, new_c->monster.sprite_id, x1, y1);
       
-      if (c[4] == 110) {
+      // if (c[4] == 110) {
+      if (new_c->monster.sprite_id == SPRITE_DISCO_QUEEN) {
+        // Assign sprite of one of the three types of pedestrian
         int mod = rnd(3);
         c[4] = 116 + mod;
-        new_c->sprite_id = 116 + mod;
+        new_c->monster.sprite_id = SPRITE_PEDESTRIAN_1 + mod;
       }
       
-      if (c[36] == 0) {
+      // if (c[36] == 0) {
+      if (new_c->monster.flee == 0) {
         if (zline[x1][y1].monster != 0) {
           c[0] = 0;
-          new_c->in_use = 0;
+          new_c->monster.in_use = 0;
           continue;
         }
       }
@@ -532,7 +555,7 @@ void rumdraw(char *pan)
 
         if (k == 100) {
           c[0] = 0;
-          new_c->in_use = 0;
+          new_c->monster.in_use = 0;
           continue;
         }
 
@@ -540,9 +563,9 @@ void rumdraw(char *pan)
         c[25] = y1;
         c[36] = 0;
 
-        new_c->x = x1;
-        new_c->y = y1;
-        new_c->flee = 0;
+        new_c->monster.x = x1;
+        new_c->monster.y = y1;
+        new_c->monster.flee = 0;
       }
 
       c[15] = 8;
@@ -550,10 +573,10 @@ void rumdraw(char *pan)
       c[18] = 0;
       c[39] = i;
 
-      new_c->command = ACTION_WAIT;
-      new_c->time_until_next_move = 1;
-      new_c->unknown18 = ACTION_NOOP;
-      new_c->attack_target = i; // i is just the monster array index
+      new_c->monster.command = ACTION_WAIT;
+      new_c->monster.time_until_next_move = 1;
+      new_c->monster.unknown18 = ACTION_NOOP;
+      new_c->monster.attack_target = i; // i is just the monster array index
 
       zline[x1][y1].monster = i;
 

@@ -248,7 +248,7 @@ void losespel(int pc)
         new_c->vorpal = new_c->original_stat;
         break;
       case MAGIC_EFFECT_IMMUNITY:
-        new_c->original_sprite_id = new_c->original_stat;
+        new_c->magic_immunity = new_c->original_stat;
         break;
       case MAGIC_EFFECT_STRENGTH:
         new_c->physical_strength = new_c->original_stat;

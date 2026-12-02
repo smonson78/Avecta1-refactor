@@ -412,7 +412,7 @@ int getmon(int room)
 
           if (c[51] > 20) {
             c[54] = 1;
-            mon->magic_mode_2 = 1;
+            mon->magic_immunity = 1;
           }
 
           c[24] = x;

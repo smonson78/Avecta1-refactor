@@ -376,11 +376,13 @@ int tacmode() {
           
           // Assume we're going to only do one pass. But then we'll go through again if something sets
           // this to zero.
-          int exit_loop = 1;
+          int exit_loop;
 
           do {
             // check_curmon("tacmode c[16] do-loop");
             // l = 1;
+            exit_loop = 1;
+
             if (j == 1) {
               // Decide what to do on the next move
               k = input(n); 
@@ -392,6 +394,8 @@ int tacmode() {
                 exit_loop = 0;
                 continue;
               }
+
+              debug_printf("=== position 1, k is %d, exit_loop is %d\n", k, exit_loop);
 
               if (k == -1) {
                 if ((k = error(ERROR_ABORT_QUIT_FILE)) > 1) {

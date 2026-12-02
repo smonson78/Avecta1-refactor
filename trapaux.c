@@ -102,12 +102,14 @@ int make(int id, int take, int trap, int con, int nmsg, int hide, int x, int y, 
   return i;
 }
 
+// Inventory traps
 int invtrap(char obj)
 {
   int i, j, t = 0;
 
   for (i = 0; i < 20; i++) {
-    if (invtrig[i] == obj || obj == 69 || obj == 65 || obj == 63) {
+    // if (invtrig[i] == obj || obj == 69 || obj == 65 || obj == 63) {
+    if (invtrig[i] == obj || obj == OBJECT_POWER_VIAL || obj == OBJECT_MASK || obj == OBJECT_VILE_KEY) {
       t = 1;
     }
   }

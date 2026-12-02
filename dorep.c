@@ -7,6 +7,7 @@
 
 #include "debug.h"
 
+// Blank out the rectangle from (256, 120) to (319, 199)
 void undorep()
 {
   Vsync();

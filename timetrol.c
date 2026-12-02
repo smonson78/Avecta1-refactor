@@ -124,7 +124,7 @@ int timetrol()
 						new_c->player.vorpal = new_c->monster.original_stat;
 						break;
 					case MAGIC_EFFECT_IMMUNITY:
-						new_c->monster.magic_mode_2 = new_c->monster.original_stat;
+						new_c->monster.magic_immunity = new_c->monster.original_stat;
 						break;
 					case MAGIC_EFFECT_STRENGTH:
 						new_c->monster.physical_strength = new_c->monster.original_stat;

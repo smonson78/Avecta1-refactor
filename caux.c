@@ -26,15 +26,23 @@ int check_char_waiting() {
    return Cconis();
 }
 
+// ret will be a verb number that the user selected
+// 3 = cast, 14 = voice
+// or 0 = move
+// 15 = quit
+// The options will change when different menus are displayed.
 int sgetxy(int16_t *x, int16_t *y, int type, int top1, int bot, int *ret)
 {
   int16_t status;
   int oldline = -1, newline=0, newx, newy, oldx = -1, oldy = 0, i, j, k;
-  int light, keybd = 0, keystk = 0, mflag=0, rflag=0, tflag = 0, inrflag, intflag = 0;
+  int light, keybd = 0, keystk = 0, mflag = 0;
+  int rflag = 0, tflag = 0, inrflag, intflag = 0;
   zline_t *z;
   // uint8_t *c = NULL;
   curmon_t *new_c = NULL;
   char *string, letter = 0;
+
+  debug_printf("> sgetxy(type=%d)\n", type);
 
   if (winker != 0) {
     // c = curmon[winker - 1];
@@ -128,6 +136,7 @@ int sgetxy(int16_t *x, int16_t *y, int type, int top1, int bot, int *ret)
             } else {
               // Command number from 0 to 12 --> 3 to 15
               *ret = i + 3;
+              debug_printf("...sgetxy:133 set ret to %d\n", *ret);
             }
           } else {
             if (letter == ' ') {
@@ -154,13 +163,16 @@ int sgetxy(int16_t *x, int16_t *y, int type, int top1, int bot, int *ret)
     newy = (*y) / 16;
     newline = (*y) / 8;
     
-    if (newx < 16 && newy < 8) {
-        inrflag = 1;
+    if (newx < MAP_SIZE_X && newy < MAP_SIZE_Y) {
+      // Passed over a map tile
+      inrflag = 1;
+      //debug_printf("...mouse on map tile (%d,%d)\n", newx, newy);
     } else {
-        inrflag = 0;
+      inrflag = 0;
     }
       
-    if (type == 0 && (newx > 15 || newy > 7) ) {
+    // if (type == 0 && (newx > 15 || newy > 7) ) {
+    if (type == 0 && (newx >= MAP_SIZE_X || newy >= MAP_SIZE_Y) ) {
       if (rflag) { 
         Vsync();
         for (j = 0; j < 2; j++) {
@@ -182,17 +194,23 @@ int sgetxy(int16_t *x, int16_t *y, int type, int top1, int bot, int *ret)
     }
 
     if (type == 1) {
-      if (newx < 16 && newy < 8) {
-        inrflag = 1;
-      } else{
-        inrflag = 0;
-      }
+      // if (newx < MAP_SIZE_X && newy < MAP_SIZE_Y) {
+      //   // We definitely already did this about 30 lines ago
+      //   inrflag = 1;
+      // } else{
+      //   inrflag = 0;
+      // }
 
-      if (newx > 15 && newline >= top1 && newline <= bot) {
+      // Maybe we actually hovered over the right-side menu
+      // if (newx > 15 && newline >= top1 && newline <= bot) {
+      if (newx >= MAP_SIZE_X && newline >= top1 && newline <= bot) {
         intflag = 1;
       } else {
         intflag = 0;
       }
+
+      // inrflag = on map
+      // intflag = on menu
 
       if (tflag && !intflag) {
         Vsync();
@@ -222,7 +240,7 @@ int sgetxy(int16_t *x, int16_t *y, int type, int top1, int bot, int *ret)
       }
       
       if (!inrflag) {  
-        if(!intflag) {
+        if (!intflag) {
           oldx = newx;
         }
         oldy = newy;
@@ -258,7 +276,7 @@ int sgetxy(int16_t *x, int16_t *y, int type, int top1, int bot, int *ret)
 
       // if (newx < 16 && newy < 8 && (*z == 1 || (*z == 2 && z[1] != 0 ) ) ) {
       if (newx < 16 && newy < 8 && (z->unknown0 == 1 || (z->unknown0 == 2 && z->visible != 0 ) ) ) {
-        if(newx != oldx || newy != oldy) {
+        if (newx != oldx || newy != oldy) {
           Vsync();
           if (tflag) {
             tflag = 0;
@@ -355,12 +373,14 @@ int sgetxy(int16_t *x, int16_t *y, int type, int top1, int bot, int *ret)
         oldy = newy;
       }
     
-      if (newx > 15 && newline >= top1 && newline <= bot) {
+      // if (newx > 15 && newline >= top1 && newline <= bot) {
+      if (newx >= MAP_SIZE_X && newline >= top1 && newline <= bot) {
         if (newline != oldline || oldx < 16) {
           Vsync();
           mouse_off();
-          if(oldline != -1 && tflag && oldx > 15) 
+          if (oldline != -1 && tflag && oldx > 15) {
             toggle(32, oldline, 7);
+          }
           toggle(32, newline, 7);
           tflag = 1;
           oldline = newline;
@@ -371,7 +391,7 @@ int sgetxy(int16_t *x, int16_t *y, int type, int top1, int bot, int *ret)
         if (tflag) {
           Vsync();
           mouse_off();
-          toggle(32,oldline,7);
+          toggle(32, oldline, 7);
           tflag = 0;
           mouse_on();
         }
@@ -409,6 +429,7 @@ int sgetxy(int16_t *x, int16_t *y, int type, int top1, int bot, int *ret)
       if (tflag) {
         *ret = oldline;
       } else {
+        debug_printf("...sgetxy hit the zero\n");
         *ret = 0;
       }
 

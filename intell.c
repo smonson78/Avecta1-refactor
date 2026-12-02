@@ -131,7 +131,7 @@ int intell(int npc)
 
       default:
         flag = 0;
-        for (j = 0;j < 12; j++) {
+        for (j = 0; j < 12; j++) {
           if (j == npc) {
               continue;
           }
@@ -646,6 +646,7 @@ int setmove(int npc, int flag)
   return 0;
 }
 
+// Skip the current turn
 void pass(int npc)
 {
   uint8_t *c = curmon[npc];

@@ -145,7 +145,8 @@ int main()
                c[54] = c[4];
                c[59] = 0;
                // Back up the player's sprite ID when going out into the world map
-               player->original_sprite_id = player->sprite_id;
+               // ...this overwrites the magic immunity setting, which is a temporary effect anyway
+               player->magic_immunity = player->sprite_id;
                player->dungeon = DUNGEON_NONE;
             } else {
                police = 0;
@@ -188,9 +189,10 @@ int main()
             } else {
                c[4] = c[54];
                c[54] = 0;
-               // Now restore the player's original sprite ID
-               player->sprite_id = player->original_sprite_id;
-               player->original_sprite_id = 0;
+               // Now restore the player's original sprite ID. It was backed up in magic_immunity
+               // at the point of exiting the last dungeon.
+               player->sprite_id = player->magic_immunity;
+               player->magic_immunity = 0;
 
                outside = 0;
             }

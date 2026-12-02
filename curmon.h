@@ -123,7 +123,7 @@ typedef struct {
   // 53
   uint8_t seekshard_imprinted_xy;
   // 54
-  uint8_t original_sprite_id;
+  uint8_t magic_immunity;
   // 55
   uint8_t unknown55;
   // 56
@@ -254,7 +254,7 @@ typedef struct {
   // 53
   uint8_t unknown53;
   // 54
-  uint8_t magic_mode_2;
+  uint8_t magic_immunity;
   // 55
   uint8_t unknown55;
   // 56

@@ -443,7 +443,7 @@ void trapres(int pc, int type, int x, int y)
 
   case 13: /* drank the potion */
     // if (c[54] == 1 || c[8] != 55) {
-    if (new_c->player.original_sprite_id == 1 || new_c->player.target_inventory != 55) {
+    if (new_c->player.magic_immunity == 1 || new_c->player.target_inventory != 55) {
       break;
     }
 
@@ -459,7 +459,7 @@ void trapres(int pc, int type, int x, int y)
     new_c->monster.magic_effect = MAGIC_EFFECT_IMMUNITY;
     new_c->monster.original_stat = 0;
     new_c->monster.magic_effect_time_remaining = 40 - randomness;
-    new_c->monster.magic_mode_2 = 1;
+    new_c->monster.magic_immunity = 1;
     new_c->monster.target_inventory = 0;
     break;
 
@@ -697,14 +697,18 @@ void trapres(int pc, int type, int x, int y)
     }
     break;
 
-  case 22:
-    if (pc > 3) {
+  case TRAP_CHAOS_RIDDLE:
+    // if (pc > 3) {
+    if (IS_MONSTER(pc)) {
       break;
     }
 
     i = 0;
     for (j = 1; j < 4; j++) {
-      if (curmon[j][0] == 1) {
+      // Check whether at least one player character (other than the player) is alive
+      // i.e. Eirik.
+      // if (curmon[j][0] == 1) {
+      if (new_curmon2[j].monster.in_use == 1) {
         i = 1;
         break;
       }
@@ -715,6 +719,7 @@ void trapres(int pc, int type, int x, int y)
       "has sewn my seed wherever he goes.  What am I?' %s tries to remember "
       "what Leveth said the last time they met.", s2, s2);
 
+    // Either you got it wrong, or Eirik is dead, either of which mean you explode and die.
     if (!getword("chaos") || i == 0) {
       if (i == 0) {
         prnt("-> The sandestin laughs evilly and says `Eirik Bloodaxe is not alive? "
@@ -726,7 +731,9 @@ void trapres(int pc, int type, int x, int y)
         "the way through the adventure!  What a pity.", s2);
       break;
     }
+
     untrap(2);
+
     prnt("-> %s is right!  But what kind of adventure would it have been without "
       "one last pitfall? But what's this? A note falls to the ground by %s", s2, s2);
     make(68, 1, 0, 0, 68, -1, x, y + 1, 1);
@@ -1200,27 +1207,29 @@ void trapres(int pc, int type, int x, int y)
     blowup(x, y);
     break;
 
-  case 43: /* the thrang leverneckel */
+  case TRAP_REAL_LEVETH_MONOLOGUE: /* the thrang leverneckel */
     if (police) {
       break;
     }
 
+    // Search for any monster in the current room
     for (i = 4; i < 12; i++) {
       c = curmon[i];
       new_c = &new_curmon2[i];
       // if (c[30] == crum) {
-      if (new_c->player.current_room == crum) {
+      if (new_c->monster.current_room == crum) {
         break;
       }
     }
 
     if (i == 12) {
+      // Didn't find.
       break;
     }
 
+    // 7 is equivalent to 0 since they both fall through the switch statement
     c[31] = 7;
-    // Clearly this is not an intelligence routine for the player.
-    new_c->player.intelligence_routine = 7;
+    new_c->monster.intelligence_routine = INTELLIGENCE_DEFAULT;
 
     pass(i);
     undorep();

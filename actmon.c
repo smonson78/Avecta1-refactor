@@ -282,13 +282,15 @@ int activate_monsters(int type, int nm, int x, int y)
     new_c->bane = p->bane;   /* bane */
     
     new_c->magic_mode_1 = p->magic_mode;   /* magic mode, can be hit by magic? */
-    new_c->magic_mode_2 = p->magic_mode;
+    new_c->magic_immunity = p->magic_mode;
 
     new_c->monster_type = type;    /* record type of monster */
     new_c->magic_level = new_c->spell_units / 3;  /* magic level is one-third of spelunits */
     
     if (new_c->magic_level > 20) {
-      new_c->magic_mode_2 = 1;     /* then he is immune to magic as in p.magic_mode */
+      // The comment below shows that original author Mark did have some way of keeping track
+      // of the names of all of these offsets!
+      new_c->magic_immunity = 1;     /* then he is immune to magic as in p.magic_mode */
     }
 
     new_c->command = ACTION_WAIT;       /* installed with a wait */
@@ -298,7 +300,7 @@ int activate_monsters(int type, int nm, int x, int y)
 
     // Pedestrian?
     if (type == 18) {
-      new_c->sprite_id = 116 + randomness;
+      new_c->sprite_id = SPRITE_PEDESTRIAN_1 + randomness;
     }    
 
     // drawman(i + 4, c[24], c[25]);
@@ -308,7 +310,6 @@ int activate_monsters(int type, int nm, int x, int y)
     // Old curmon
     c[26] = curmon[0][24];
     c[27] = curmon[0][25];
-
     // new_curmon
     new_c->dest_x = player->x;
     new_c->dest_y = player->y;

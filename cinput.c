@@ -84,7 +84,7 @@ int dotop(int pc)
 int input(int pc)
 {
   int16_t x, y;
-  int i,j,ret;
+  int i, j, ret;
   uint8_t *c = curmon[pc];
   player_t *new_c = &players[pc];
   zline_t *z = NULL;
@@ -94,7 +94,8 @@ int input(int pc)
   check_curmon("input()");
   
   // Only characters can be here
-  if (pc > 3) {
+  // if (pc > 3) {
+  if (IS_MONSTER(pc)) {
     return 0;
   }
 
@@ -221,19 +222,23 @@ top:
     }
   }
 
-  debug_printf("< input()\n");
 
   if (ret == 13) {
+    debug_printf("< input() = -1\n");
     return -1;
   }
 
   if (ret < 3) {
     return ret + 1;
+    debug_printf("< input() = %d\n", ret + 1);
   }
   
   if (ret > 2) {
     return ret + 2;
+    debug_printf("< input() = %d\n", ret + 2);
   }
+
+  debug_printf("< input() = %d\n", 0);
 
   return 0;
 }
