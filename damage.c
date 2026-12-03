@@ -41,7 +41,7 @@ int damage(int pc, int level)
     return ERR_SUCCESS;
   }
     
-  int light = new_rumdata[crum].room_has_bg;
+  int light = new_rumdata[crum].is_lit;
 
   level -= c[12];
   //level -= new_c->unknown12;
@@ -172,7 +172,7 @@ int damage(int pc, int level)
           litetrol(x, y, 0);
         }
 
-        i = zline[x][y].visible;
+        i = zline[x][y].visible_object;
 
         if (i != 0 && crumobj[i].target != 0) {
           storsc(storbuf[pc], 16 * x, 16 * y, 1, addr);
@@ -184,9 +184,10 @@ int damage(int pc, int level)
             y = c[25] + k;
 
             z1 = &zline[x][y];
-            l = z1->visible;
+            l = z1->visible_object;
           } while ( x < 0 || x > 15 || y < 0 || y > 7 ||  
-            (crumobj[l].object_id < OBJECT_BROADSWORD && crumobj[l].target != 0) || z1->unknown0 != 1);
+            // (crumobj[l].object_id < OBJECT_BROADSWORD && crumobj[l].target != 0) || z1->unknown0 != 1);
+            (crumobj[l].object_id < OBJECT_BROADSWORD && crumobj[l].target != 0) || z1->type != MAP_SQUARE_TYPE_1);
 
           c[24] = x;
           c[25] = y;
@@ -200,7 +201,7 @@ int damage(int pc, int level)
           }
         } 
 
-        zline[x][y].visible = j;
+        zline[x][y].visible_object = j;
 
         if (c[45] != 0) {
           putaway(pc, c[45]);

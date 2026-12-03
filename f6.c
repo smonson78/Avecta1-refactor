@@ -77,18 +77,19 @@ int search_out(int pc)
 
       z = &zline[xi][yj];
 
-      if (z->unknown0 == 0) {
+      // if (z->unknown0 == 0) {
+      if (z->type == MAP_SQUARE_TYPE_VOID) {
         continue;
       }
 
       // if (z[1] != 0 && crumobj[z[1]][5] > 0) {
-      if (z->visible != 0 && crumobj[z->visible].hide > 0) {
+      if (z->visible_object != 0 && crumobj[z->visible_object].hide > 0) {
         // o = crumobj[z[1]];
-        object = &crumobj[z->visible];
+        object = &crumobj[z->visible_object];
         flag = 0;
 
         while (m < 320) {
-          if (r[m + 3] != crum || r[m + 2] != z->visible) {
+          if (r[m + 3] != crum || r[m + 2] != z->visible_object) {
             m += 4;
             continue;
           }
@@ -126,7 +127,7 @@ int search_out(int pc)
             }
 
             invtrap(k);
-            remove_object(z->visible, k);
+            remove_object(z->visible_object, k);
             
             c[15] = 7;
             c[8] = k;
@@ -145,14 +146,14 @@ int search_out(int pc)
 
         if (flag == 0) {
           // crumobj[z[1]][5] = 0;
-          crumobj[z->visible].hide = 0;
+          crumobj[z->visible_object].hide = 0;
         }
       }
 
       // if (z[1] != 0 && crumobj[z[1]][5] == -2 && c[18] != 6) {
-      if (z->visible != 0 && crumobj[z->visible].hide == -2 && c[18] != 6) {
+      if (z->visible_object != 0 && crumobj[z->visible_object].hide == -2 && c[18] != 6) {
         // prnt("-> %s notices the %s is locked!", w, obj[crumobj[z[1]][0]]);
-        prnt("-> %s notices the %s is locked!", w, obj[crumobj[z->visible].object_id]);
+        prnt("-> %s notices the %s is locked!", w, obj[crumobj[z->visible_object].object_id]);
       }
 
       for (k = 1; k < 17; k++) {
@@ -169,16 +170,17 @@ int search_out(int pc)
           c[18] = 0;
           new_c->unknown18 = ACTION_NOOP;
 
-          if (new_rumdata[crum].room_has_bg || zline[x + i][y + j].unknown5 > 0) {
+          if (new_rumdata[crum].is_lit || zline[x + i][y + j].unknown5 > 0) {
             // blt(&bitmap[o[0]],16 * (x + i),16 * (y + j));
             blt(&bitmap[object->object_id], 16 * (x + i), 16 * (y + j));
           }
 
-          z->visible = k;
+          z->visible_object = k;
           
           // if (o[3] != 0) {
           if (object->target != 0) {
-            z->unknown0 = 2;
+            // z->unknown0 = 2;
+            z->type = MAP_SQUARE_TYPE_2;
           }
           num++;
         }

@@ -14,7 +14,7 @@ int setlite(int pc, int dx, int dy)
 {
   player_t *p = &players[pc];
 
-  if (new_rumdata[crum].room_has_bg) {
+  if (new_rumdata[crum].is_lit) {
     return 1;
   }
 
@@ -44,13 +44,16 @@ int litetrol(int x, int y, int s)
 {
   int i, j, k, a, flag, l;
 
-  if (new_rumdata[crum].room_has_bg) { 
+  if (new_rumdata[crum].is_lit) { 
     /* if room is naturally lit */
     /* don't sweat torches  */
     return 1;
   }
 
+  // This loop is the X coordinate of the light area around the player
   for (i = -2; i <= 2; i++) { /* do that funny shaped pattern around square */
+
+    // Decide how far the Y coordinate will be - thus, this will form a diamond shape
     switch (abs(i)) {
       case 2:
         j = 0;
@@ -63,7 +66,9 @@ int litetrol(int x, int y, int s)
     }
 
     for (k = -j; k <= j; k++) {
-      if (x + i > 15 || x + i < 0 || y + k > 7 || y + k < 0 || zline[x + i][y + k].unknown0 == 0) {
+      // if (x + i > 15 || x + i < 0 || y + k > 7 || y + k < 0 || zline[x + i][y + k].unknown0 == 0) {
+      if (x + i >= MAP_SIZE_X || x + i < 0 || y + k >= MAP_SIZE_Y || y + k < 0 
+        || zline[x + i][y + k].type == MAP_SQUARE_TYPE_VOID) {
         continue; /* if off display surface or square is void */
       }
 
@@ -95,7 +100,7 @@ int litetrol(int x, int y, int s)
           }
 
           if (!flag) { /* shut down square */
-            setfill(2); /* blank it */
+            setfill(FILL_TYPE_SOLID_BG); /* blank it */
             fillsq(x + i, y + k); /* paint it black */
           }
           break;
@@ -121,25 +126,24 @@ int litetrol(int x, int y, int s)
 void drawsq(int x, int y)
 {
   zline_t *z = &zline[x][y];
-  // uint8_t *c;
   int i, pc;
 
-  if (z->unknown0 == 1) {
-    i = 1;
+  if (z->type == 1) {
+    i = FILL_TYPE_2;
   }
 
-  if (z->unknown0 == 2) {
-    i = 0;
+  if (z->type == 2) {
+    i = FILL_TYPE_1;
   }
 
-  if (z->unknown0 == 0) {
-    i = 2;
+  if (z->type == 0) {
+    i = FILL_TYPE_SOLID_BG;
   }
 
   setfill(i);
   fillsq(x, y);
 
-  if (i == 2) {
+  if (i == FILL_TYPE_SOLID_BG) {
     return;
   }
 
@@ -147,16 +151,17 @@ void drawsq(int x, int y)
 
   if (!pc) {
     //pc = (curmon[0][24] == x && curmon[0][25] == y ? 0 : -1);
-    pc = (player->x == x && player->y == y ? 0 : -1);
+    pc = player->x == x && player->y == y ? 0 : -1;
   }
 
   x *= 16;
   y *= 16;
   
   // if (z[1] != 0 && crumobj[z[1]][8] == 1) {
-  if (z->visible != 0 && crumobj[z->visible].visible == 1) {
+  if (z->visible_object != 0 && crumobj[z->visible_object].visible == 1) {
+
     // blt(&bitmap[crumobj[z[1]][0]], x, y);
-    blt(&bitmap[crumobj[z->visible].object_id], x, y);
+    blt(&bitmap[crumobj[z->visible_object].object_id], x, y);
   }
   
   // This could be a character or a monster
@@ -169,19 +174,10 @@ void drawsq(int x, int y)
     Vsync();
 
     curmon[pc][0] = 1;
+    new_curmon2[pc].monster.in_use = 1;
 
     storsc(storbuf[pc], x, y, 0, addr);
-
-    if (pc < 4) {
-      player_t *p = &players[pc];
-      p->in_use = 1;
-      blt(&bitmap[p->sprite_id], x, y);
-      
-    } else {
-      curmon_t *p = &monsters[pc - 4];
-      p->in_use = 1;
-      blt(&bitmap[p->sprite_id], x, y);
-    }
+    blt(&bitmap[new_curmon2[pc].monster.sprite_id], x, y);
 
     // storsc(storbuf[pc], x, y, 0, addr);
     // blt(&bitmap[c[4]], x, y);
@@ -195,13 +191,15 @@ void drawsq(int x, int y)
 void drawman(int pc, int x, int y)
 {
   debug_printf("> drawman(%d, %d, %d)\n", pc, x, y);
-  if (pc < 4) {
+  // if (pc < 4) {
+  if (IS_CHARACTER(pc)) {
     if (players[pc].lit_torch_turns > 0) {
       litetrol(x, y, 1);
     }
   }
  
-  if (pc < 4 || zline[x][y].unknown5 > 0 || new_rumdata[crum].room_has_bg) {
+  // if (pc < 4 || zline[x][y].unknown5 > 0 || new_rumdata[crum].is_lit) {
+  if (IS_CHARACTER(pc) || zline[x][y].unknown5 > 0 || new_rumdata[crum].is_lit) {
     drawsq(x, y);
   }
 }

@@ -55,7 +55,7 @@ int examine_in(int pc)
   clrinp();
 
   if (ret == 0) {
-    z1 = zline[x][y].visible;
+    z1 = zline[x][y].visible_object;
     z2 = zline[x][y].monster;
 
     if (!los(pc, x, y)) {
@@ -172,7 +172,7 @@ int examine_out(int pc)
 
     prnt("-> %s examines the %s.", w1, obj[object]);
 
-    if (!new_rumdata[crum].room_has_bg && !zline[x][y].unknown5) {
+    if (!new_rumdata[crum].is_lit && !zline[x][y].unknown5) {
       prnt("-> It is too dark for %s to see anything!", w1);
       return 1;
     }

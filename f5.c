@@ -91,7 +91,7 @@ int drag_eat_in(int pc)
     }  /* now continue with drag */
 
     // What is on that square?
-    object = zline[x][y].visible;
+    object = zline[x][y].visible_object;
     if (object == 0) {
       error(ERROR_NO_OBJECT);
       return 0;
@@ -262,7 +262,8 @@ int drag_eat_out(int pc)
       y2 = y + y1 - c[25];
       z = &zline[x2][y2];
 
-      if (z->unknown0 != 1 || z->visible != 0 || (z->monster > 0 && z->monster != pc) ||
+      // if (z->unknown0 != 1 || z->visible != 0 || (z->monster > 0 && z->monster != pc) ||
+      if (z->type != MAP_SQUARE_TYPE_1 || z->visible_object != 0 || (z->monster > 0 && z->monster != pc) ||
         // (curmon[0][24] == x2 && curmon[0][25] == y2 && pc != 0) ) {
         (player->x == x2 && player->y == y2 && pc != 0) ) {
         flag = 1;

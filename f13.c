@@ -86,12 +86,13 @@ int give_out(int pc)
     
     i = j = k = 0;
 
-    if (miss || zline[x][y].visible != 0) {
+    if (miss || zline[x][y].visible_object != 0) {
       do {
         k++;
         i = 2 - rnd(5);
         j = 2 - rnd(5);
-      } while (k < 20 && (zline[x + i][y + j].visible != 0 || zline[x + i][y + j].unknown0 != 1));
+      // } while (k < 20 && (zline[x + i][y + j].visible != 0 || zline[x + i][y + j].unknown0 != 1));
+      } while (k < 20 && (zline[x + i][y + j].visible_object != 0 || zline[x + i][y + j].type != MAP_SQUARE_TYPE_1));
     }
     
     if (k == 20) {
@@ -134,10 +135,10 @@ int give_out(int pc)
     c[45] = 0;
     new_c->monster.poison_mode_2 = 0;
 
-    zline[x + i][y + j].visible = k;
+    zline[x + i][y + j].visible_object = k;
 
     // if (rumdata[crum][30] || zline[x+i][y+j][5] > 0)
-    if (new_rumdata[crum].room_has_bg || zline[x + i][y + j].unknown5 > 0) {
+    if (new_rumdata[crum].is_lit || zline[x + i][y + j].unknown5 > 0) {
       drawsq(x + i, y + j);
     }
 

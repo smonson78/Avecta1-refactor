@@ -165,10 +165,12 @@ top:
         i = 1;
       }
 
-      j = crumobj[z->visible].object_id;
+      j = crumobj[z->visible_object].object_id;
 
+      // if ((j > 0 && j < 41) || (z->monster < 4 && pc > 0 && z->monster > 0) 
+      //     || (z->unknown0 == 2 && z->monster == 0)) {
       if ((j > 0 && j < 41) || (z->monster < 4 && pc > 0 && z->monster > 0) 
-          || (z->unknown0 == 2 && z->monster == 0)) {
+          || (z->type == MAP_SQUARE_TYPE_2 && z->monster == 0)) {
         i = 1;
       }
     }

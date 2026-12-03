@@ -190,8 +190,10 @@ typedef struct {
   uint8_t original_stat;
   // 21
   uint8_t magic_effect_time_remaining;
-  uint8_t unknown22;
-  uint8_t unknown23;
+  // 22
+  uint8_t last_position_x;
+  // 23
+  uint8_t last_position_y;
   // 24
   uint8_t x;
   // 25

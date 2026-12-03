@@ -188,7 +188,7 @@ int switchrum() {
 
           blt(&bitmap[object->object_id], 16 * x, 16 * y);
 
-          zline[x][y].visible = i;
+          zline[x][y].visible_object = i;
         }
         break;
       }
@@ -235,7 +235,7 @@ int switchrum() {
   }
 
   // If the new room the player has moved into is lit
-  if (new_rumdata[crum].room_has_bg) {
+  if (new_rumdata[crum].is_lit) {
     
     // Search for a torch in curmon 0 to 3 (player characters)
     i = 0;
@@ -244,7 +244,8 @@ int switchrum() {
       curmon2_t *new_c = &new_curmon2[j];
       
       // Some odd calculations in here
-      if (c[41] > 0) { 
+      // if (c[41] > 0) { 
+      if (new_c->player.lit_torch_turns > 0) { 
         // This means it was a lit torch
         i = 1;
 
@@ -273,35 +274,44 @@ void stormon()
 {
   uint8_t *c;
   curmon_t *new_c;
-  char *r = monbuf;
-  int i, j = 1;
+  // monbuf_t *r = &monbuf[0];
+  int i, j = 0;
   
   // Do all non-player monsters
   for (i = 4; i < 12; i++) {
     c = curmon[i];
     new_c = &new_curmon[i];
 
-    if (c[0] == 0 || c[30] != crum) {
+    // if (c[0] == 0 || c[30] != crum) {
+    if (new_c->in_use == 0 || new_c->current_room != crum) {
       continue;
     }
 
-    while (r[j] != 0 && j < 320) {
-      j += 4;
+    // while (r[j] != 0 && j < 320) {
+    //   j += 4;
+    // }
+    while (monbuf[j].unknown0 != 0 && j < 79) {
+      j++;
     }
 
-    if (j >= 320) {
+    if (j >= 79) {
       break;
     }
 
-    if (c[4] > 115 && c[4] < 119) {
+    // if (c[4] > 115 && c[4] < 119) {
+    if (new_c->sprite_id >= SPRITE_PEDESTRIAN_1 && new_c->sprite_id <= SPRITE_PEDESTRIAN_3) {
       c[4] = 110;
-      new_c->sprite_id = 110;
+      new_c->sprite_id = SPRITE_DISCO_QUEEN; // why?
     }
 
-    r[j] = c[4];
-    *(r+j+1) = crum;
-    *(r+j+2) = c[1];
-    *(r+j+3) = 16*( c[25] ) + c[24];
+    // r[j] = c[4];
+    // *(r+j+1) = crum;
+    // *(r+j+2) = c[1];
+    // *(r+j+3) = 16*( c[25] ) + c[24];
+    monbuf[j].unknown0 = new_c->sprite_id;
+    monbuf[j].unknown1 = crum;
+    monbuf[j].unknown2 = new_c->damage;
+    monbuf[j].unknown3 = (16 * new_c->y) + new_c->x;
   }
 }
 
@@ -309,14 +319,18 @@ int getmon(int room)
 {
   uint8_t *c;
   permon_t *p;
-  char *r = monbuf;
-  int i,j,k,type,count=0,x,y;
+  // char *r = monbuf;
+  int i, j, k, type, count = 0, x, y;
+
   check_curmon("getmon start");
 
-  for (i = 1; i < 320; i += 4) {
-    if (r[i + 1] == room) {
+  // for (i = 1; i < 320; i += 4) {
+  for (i = 0; i < 79; i++) {
+    // if (r[i + 1] == room) {
+    if (monbuf[i].unknown1 == room) {
       for (j = 1; j < 26; j++) {
-        if (permon[j].sprite_id == r[i]) {
+        // if (permon[j].sprite_id == r[i]) {
+        if (permon[j].sprite_id == monbuf[i].unknown0) {
           break;
         }
       }
@@ -327,8 +341,10 @@ int getmon(int room)
 
       type = j;
       p = &permon[type];
-      x = r[i + 3] % 16;
-      y = r[i + 3] / 16;
+      // x = r[i + 3] % 16;
+      // y = r[i + 3] / 16;
+      x = monbuf[i].unknown3 % 16;
+      y = monbuf[i].unknown3 / 16;
 
       // if (zline[x][y].monster != 0 || (x == curmon[0][24] && y == curmon[0][25])) {
       if (zline[x][y].monster != 0 || (x == player->x && y == player->y)) {
@@ -338,10 +354,10 @@ int getmon(int room)
       // Do all non-player monsters
       for (j = 0; j < 8; j++) {
         c = curmon[j + 4];
-        // curmon_t *new_c = &new_curmon[j + 4];
         curmon_t *mon = &monsters[j];
 
-        if (c[0] == 0 || c[30] != room) {
+        // if (c[0] == 0 || c[30] != room) {
+        if (mon->in_use == 0 || mon->current_room != room) {
 
           // Clear all curmon data
           for (k = 0; k < 60; k++) {
@@ -419,7 +435,8 @@ int getmon(int room)
           c[25] = y;
           c[30] = room;
           c[39] = j + 4;
-          c[1] = r[i + 2];
+          // c[1] = r[i + 2];
+          c[1] = monbuf[i].unknown2;
           c[15] = 8;
           c[16] = 1;
 
@@ -427,28 +444,35 @@ int getmon(int room)
           mon->y = y;
           mon->current_room = room;
           mon->attack_target = j + 4; // monster index in array? what's the good of that
-          mon->damage = r[i + 2];
+          mon->damage = monbuf[i].unknown2;
           mon->command = ACTION_WAIT;
           mon->time_until_next_move = 1;
 
           zline[x][y].monster = j + 4;
           count++;
 
-          if (r[i] == 110) {
-            // Vampire, dog, or zombie?
+          // if (r[i] == 110) {
+          if (monbuf[i].unknown0 == SPRITE_DISCO_QUEEN) {
+            // Pedestrian sprites
             int mod = rnd(3);
             c[4] = 116 + mod; 
-            mon->sprite_id = 116 + mod;
+            mon->sprite_id = SPRITE_PEDESTRIAN_1 + mod;
           }
 
-          if (c[31] < 4) {
+          // if (c[31] < 4) {
+          if (mon->intelligence_routine < 4) {
             mode = 1;
           }
 
           drawman(j + 4, x, y);
 
           // Clear out the monbuf[] entry
-          r[i] = *(r+i+1) = *(r+i+2) = *(r+i+3) = 0;
+          // r[i] = *(r+i+1) = *(r+i+2) = *(r+i+3) = 0;
+          monbuf[i].unknown0 = 0;
+          monbuf[i].unknown1 = 0;
+          monbuf[i].unknown2 = 0;
+          monbuf[i].unknown3 = 0;
+
           break;
         }
       }

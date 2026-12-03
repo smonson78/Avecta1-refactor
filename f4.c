@@ -23,8 +23,8 @@ int move_in(int pc)
   c[23] = c[25];
   c[15] = 4;
   c[16] = c[11] > 0 ? c[11] : 1;
-  new_c->unknown22 = new_c->x;
-  new_c->unknown23 = new_c->y;
+  new_c->last_position_x = new_c->x;
+  new_c->last_position_y = new_c->y;
   new_c->command = ACTION_MOVE;
   new_c->time_until_next_move = new_c->speed > 0 ? new_c->speed : 1;
 
@@ -41,7 +41,9 @@ int move_in(int pc)
 
   c[28] = x;
   c[29] = y;
-  c[7] = c[8] = c[9] = 0;
+  c[7] = 0;
+  c[8] = 0;
+  c[9] = 0;
 
   new_c->move_to_x = x;
   new_c->move_to_y = y;
@@ -77,16 +79,16 @@ int move_out(int pc)
   int x = new_c->move_to_x;
   int y = new_c->move_to_y;
   int j;
-  int light = new_rumdata[crum].room_has_bg;
+  int light = new_rumdata[crum].is_lit;
 
   // The target square:
   z = &zline[x][y];
 
-  id = crumobj[z->visible].object_id;
+  id = crumobj[z->visible_object].object_id;
   w = (pc == 0 ? &pname[0] : name[curmon[pc][3]]);
 
   // if (z->unknown0 != 1 || (id < 41 && id > 0) || z->monster != 0) {
-  if (z->unknown0 != 1 || (OBJECT_BLOCKS_MOVEMENT(id) && id > 0) || z->monster != 0) {
+  if (z->type != MAP_SQUARE_TYPE_1 || (OBJECT_BLOCKS_MOVEMENT(id) && id > 0) || z->monster != 0) {
     // i = curmon[z->monster][3];
     i = new_curmon2[z->monster].monster.name_id;
 
@@ -110,7 +112,8 @@ int move_out(int pc)
 
   // if (pc == 0) {
   if (IS_PLAYER(pc)) {
-    if (c[18] != 4) {
+    // if (c[18] != 4) {
+    if (new_c->unknown18 != 4) {
       prnt("-> %s moves...", &pname[0]);
     }
 
@@ -132,9 +135,12 @@ int move_out(int pc)
     flag = 0;
   }
 
-  if (!light && zline[c[28]][c[29]].unknown5 == 0) {
-    if (pc < 4) {
-      drawsq(c[28], c[29]);
+  // if (!light && zline[c[28]][c[29]].unknown5 == 0) {
+  if (!light && zline[new_c->move_to_x][new_c->move_to_y].unknown5 == 0) {
+    // if (pc < 4) {
+    if (IS_CHARACTER(pc)) {
+      // drawsq(c[28], c[29]);
+      drawsq(new_c->move_to_x, new_c->move_to_y);
     } else {
       z->monster = 0;
       
@@ -193,7 +199,7 @@ int move_out(int pc)
   }
 
   if (!light && z->unknown5 == 0) {
-    setfill(2);
+    setfill(FILL_TYPE_SOLID_BG);
     fillsq(xnow, ynow);
   }
 
@@ -204,11 +210,14 @@ int move_out(int pc)
   Vsync();
   vbl_animation_on();
 
-  if (c[28] == c[26] && c[29] == c[27]) {
+  // if (c[28] == c[26] && c[29] == c[27]) {
+  if (new_c->move_to_x == new_c->dest_x && new_c->move_to_y == new_c->dest_y) {
     return 1; /* since the move is complete */
   }
 
-  nextxy(c[22], c[23], c[26], c[27], c[24], c[25], &x, &y);
+  // nextxy(c[22], c[23], c[26], c[27], c[24], c[25], &x, &y);
+  nextxy(new_c->last_position_x, new_c->last_position_y, 
+    new_c->dest_x, new_c->dest_y, new_c->x, new_c->y, &x, &y);
 
   c[16] = c[11] > 0 ? c[11] : 1;
   new_c->time_until_next_move = new_c->speed > 0 ? new_c->speed : 1;

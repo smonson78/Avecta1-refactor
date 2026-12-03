@@ -56,7 +56,7 @@ int16_t animate()
       z = &zline[x][y];
 
       // if (!z[5] && !rumdata[crum][30] && j > 3) {
-      if (!z->unknown5 && !new_rumdata[crum].room_has_bg && j > 3) {
+      if (!z->unknown5 && !new_rumdata[crum].is_lit && j > 3) {
          return 1;
       }
 

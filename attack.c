@@ -7,7 +7,7 @@
 
 void attack(int pc, int xdes, int ydes) {
   int flag = 1, i, bit, xnow, ynow, xadd, yadd;
-  int light = new_rumdata[crum].room_has_bg;
+  int light = new_rumdata[crum].is_lit;
 
   xnow = curmon[pc][24];
   ynow = curmon[pc][25];

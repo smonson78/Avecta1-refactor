@@ -115,7 +115,8 @@ int fire_arrow_out(int pc)
       i = 2 * i - 1;
       j = rnd(2);
       j = 2 * j - 1;
-    } while (k < 10 && zline[t[24] + i][t[25] + j].unknown0 == 0);
+    // } while (k < 10 && zline[t[24] + i][t[25] + j].unknown0 == 0);
+    } while (k < 10 && zline[t[24] + i][t[25] + j].type == MAP_SQUARE_TYPE_VOID);
   }
   nextxy(c[24], c[25], t[24] + i, t[25] + j, c[24], c[25], &x, &y);
 

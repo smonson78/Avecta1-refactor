@@ -64,7 +64,11 @@ char *wordmod[] = {"None", "Low", "Medium", "Severe", "Dead", "Panicked"};
 
 uint8_t putbuf[320];
 specbuf_t specbuf;
-char monbuf[320];
+
+// Monbuf was 320 chars. 1 to 316 were 79 4-byte structs. 0, 317, 318, 319 I don't know yet.
+monbuf_t monbuf[79];
+char monbuf_0, monbuf_317, monbuf_318, monbuf_319;
+
 char junk[20];
 
 /* chance, damage, weight */
@@ -137,7 +141,6 @@ char *name[] = {
 };
 
 // Inventory of up to 4 player characters
-// 80 - seekshard
 uint8_t invnpc[4][20];
 
 // Monster types

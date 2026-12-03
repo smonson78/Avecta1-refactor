@@ -110,8 +110,18 @@ extern sellist_t selllist[];
 extern int16_t contrl[12], intin[128], intout[128], ptsin[128], ptsout[128];
 extern int16_t work_in[11], work_out[57];
 
+typedef struct {
+  int8_t unknown0;
+  int8_t unknown1;
+  int8_t unknown2;
+  int8_t unknown3;
+} monbuf_t;
+
 // buffers probably
-extern char monbuf[320], junk[20];
+extern monbuf_t monbuf[79];
+extern char monbuf_0, monbuf_317, monbuf_318, monbuf_319;
+
+extern char junk[20];
 extern int16_t crudbuf[65];
 extern uint8_t putbuf[320];
 
@@ -164,13 +174,18 @@ typedef struct {
 extern specbuf_t specbuf;
 
 typedef struct {
-  uint8_t unknown0;
+  // 0: type of map square: 0=void, 1=bg style 2, 2=bg style 1
+  enum {
+    MAP_SQUARE_TYPE_VOID = 0,
+    MAP_SQUARE_TYPE_1,
+    MAP_SQUARE_TYPE_2,
+  } type;
   // 1: A crumobj[] index if a visible object is present
-  uint8_t visible;
+  uint8_t visible_object;
   // 2: A curmon[] index
   uint8_t monster;
   
-  uint8_t invisible;
+  uint8_t invisible_object;
   uint8_t unknown4;
   uint8_t unknown5; // "torch overlay number"
   uint8_t unknown6;
@@ -342,6 +357,7 @@ enum action_t {
 #define INTELLIGENCE_DEFAULT 7
 
 #define OBJECT_DOOR 1
+#define OBJECT_THRONE 14
 #define OBJECT_ECTOPLASMIC_CONVERTER 25
 #define OBJECT_ORC_MACHINE 32
 #define OBJECT_DEAD_EIRIK 40
@@ -447,6 +463,12 @@ enum {
 
 // All the objects with IDs lower than broadsword are big and block your movement.
 #define OBJECT_BLOCKS_MOVEMENT(id) (id < OBJECT_BROADSWORD)
+
+// Used with setfill(x)
+#define FILL_TYPE_1 0
+#define FILL_TYPE_2 1
+#define FILL_TYPE_SOLID_BG 2
+
 
 extern char *errmsg[];
 

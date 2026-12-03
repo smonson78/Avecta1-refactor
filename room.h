@@ -78,7 +78,7 @@ typedef struct {
   uint8_t room_unknown_5;
 
   // - 30  = room has background graphics if non-zero
-  uint8_t room_has_bg;
+  uint8_t is_lit;
 
   // - 31  = 13 room objects, 9 bytes each
   room_object_t object[13];

@@ -143,9 +143,13 @@ int activate_monsters(int type, int nm, int x, int y)
     // if (c[0] == 0 || c[30] != crum) {
     if (new_c->in_use == 0 || new_c->current_room != crum) {
       z = &zline[x][y];
-      if (z->unknown0 == 1 && (z->visible == 0 || crumobj[z->visible].object_id > OBJECT_DEAD_EIRIK) && z->monster == 0 && 
+      // if (z->type == 1 && (z->visible == 0 || crumobj[z->visible].object_id > OBJECT_DEAD_EIRIK) && z->monster == 0 && 
+      if (z->type == MAP_SQUARE_TYPE_1 
+        && (z->visible_object == 0 || crumobj[z->visible_object].object_id > OBJECT_DEAD_EIRIK) 
+        && z->monster == 0 && 
         // (curmon[0][24] != x || curmon[0][25] != y) ) { 
-        (player->x != x || player->y != y) ) { 
+        (player->x != x || player->y != y)) { 
+
         zline[x][y].monster = i + 4;   /* then square is available */
 
         c[24] = x;
@@ -168,9 +172,10 @@ int activate_monsters(int type, int nm, int x, int y)
 
           z = &zline[x + k][y + l];
 
-          if (k == -2 || z->unknown0 != 1 || z->monster != 0 || (player->x == (x + k) && 
+          // if (k == -2 || z->type != 1 || z->monster != 0 || (player->x == (x + k) && 
+          if (k == -2 || z->type != MAP_SQUARE_TYPE_1 || z->monster != 0 || (player->x == (x + k) && 
             player->y == (y + l)) || 
-            (z->visible > 0 && crumobj[z->visible].object_id < OBJECT_BROADSWORD) ) {
+            (z->visible_object > 0 && crumobj[z->visible_object].object_id < OBJECT_BROADSWORD) ) {
             /* if it doesn't continue then square available */
             continue;  
           } else {

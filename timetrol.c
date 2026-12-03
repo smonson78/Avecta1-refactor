@@ -56,7 +56,7 @@ int timetrol()
 					Vsync();
 					Vsync();
 					prnt("-> ... and goes out!");
-					if (new_rumdata[crum].room_has_bg == 0)
+					if (new_rumdata[crum].is_lit == 0)
 						litetrol(c[24], c[25], 0);
 				}
 			}
@@ -164,7 +164,8 @@ int timetrol()
 			for (i = x - 1; i <= x + 1; i++) {
 				for (j = y - 1; j <= y + 1; j++) {
 					z = &zline[i][j];
-					if (z->unknown0 != 1) {
+					// if (z->unknown0 != 1) {
+					if (z->type != MAP_SQUARE_TYPE_1) {
 						continue;
 					}
 
@@ -173,10 +174,10 @@ int timetrol()
 						z->unknown5 -= 1;
 					}
 
-					if (z->unknown5 > 0 || new_rumdata[crum].room_has_bg) {
+					if (z->unknown5 > 0 || new_rumdata[crum].is_lit) {
 						drawsq(i, j);
 					} else {
-						setfill(2);
+						setfill(FILL_TYPE_SOLID_BG);
 						fillsq(i, j);
 					}
 				}

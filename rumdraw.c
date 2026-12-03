@@ -29,11 +29,13 @@ void trans(sprite_t *bit, int16_t *stor)
   }
 }
 
+// Each room has 2 preset fill styles, comprising a pattern index, a fill style, and a colour.
+// k could be one of these styles or the value 2 indicating a solid-filled background colour (0).
 void setfill(int k)
 {
   room_data_t *r = &new_rumdata[crum];
 
-  if (k == 2) {
+  if (k == FILL_TYPE_SOLID_BG) {
     // Clear background with pattern 1 (solid fill), colour 0 (background)
     vsf_interior(handle, 1);
     vsf_color(handle, 0);
@@ -257,7 +259,7 @@ void rumdraw(char *pan)
 
     // Move toward the target goal (x2, y2) one square at a time, setting zline for this square to 2
     while (x1 != x2 || y1 != y2) {
-      zline[x1][y1].unknown0 = 2;
+      zline[x1][y1].type = MAP_SQUARE_TYPE_2;
       x1 += stepx;
       y1 += stepy;
     }
@@ -277,20 +279,23 @@ void rumdraw(char *pan)
   } while ((x2 != xold || y2 != yold) && i <= 15);
 
   top = -1;
+  
   // Iterate over the 8x16 grid
-  for (j = 0; j < 8; j++) {
+  // j is Y coordinate
+  for (j = 0; j < MAP_SIZE_Y; j++) {
     int open = 0;
 
-    for (i = 0; i < 16; i++) {
+    // i is X coordinate
+    for (i = 0; i < MAP_SIZE_X; i++) {
 
       // There is one "zline" entry for each square
       zline_t *z = &zline[i][j];
-      if (top == -1 && z->unknown0 != 0) {
+      if (top == -1 && z->type != MAP_SQUARE_TYPE_VOID) {
         top = j;
       }
 
       // We're looking at the square above to see if it's 2, but THIS square isn't 2.
-      if (i > 0 && zline[i - 1][j].unknown0 == 2 && z->unknown0 != 2) {
+      if (i > 0 && zline[i - 1][j].type == MAP_SQUARE_TYPE_2 && z->type != MAP_SQUARE_TYPE_2) {
         open = !open;
         
         k = 0;
@@ -299,7 +304,7 @@ void rumdraw(char *pan)
             break;
           }
           
-          if (k > 0 && zline[i][j - k].unknown0 != 2) {
+          if (k > 0 && zline[i][j - k].type != MAP_SQUARE_TYPE_2) {
             break;
           } else {
             k++;
@@ -307,26 +312,26 @@ void rumdraw(char *pan)
         }
 
         if (k == 1) { 
-          if (zline[i][j - 1].unknown0 != 2) {
-            open = zline[i][j - 1].unknown0;
+          if (zline[i][j - 1].type != MAP_SQUARE_TYPE_2) {
+            open = zline[i][j - 1].type;
           } else {
-            open = 1;
+            open = MAP_SQUARE_TYPE_1;
           }
         } else {
-          if (j == k && zline[i][j - k].unknown0 == 2) {
-            open = 1;
+          if (j == k && zline[i][j - k].type == MAP_SQUARE_TYPE_2) {
+            open = MAP_SQUARE_TYPE_1;
           } else {
-            open = !zline[i][j - k].unknown0;
+            open = !zline[i][j - k].type;
           }
         }
       }
 
-      if (j == top || j == 7) {
-        open = 0;
+      if (j == top || j == MAP_SIZE_Y - 1) {
+        open = MAP_SQUARE_TYPE_VOID;
       }
 
-      if (z->unknown0 != 2) {
-        z->unknown0 = open;
+      if (z->type != MAP_SQUARE_TYPE_2) {
+        z->type = open;
       }
     }   
   }
@@ -336,7 +341,7 @@ void rumdraw(char *pan)
 
   // This seems to want to draw in some plain background stuff
   //if (*(r + 30)) {
-  if (new_r->room_has_bg) {
+  if (new_r->is_lit) {
 
     // We're just doing 0 and 1 - the two types of background tiles for this room.
     // Loop 0 only does something indoors
@@ -352,9 +357,15 @@ void rumdraw(char *pan)
           // On the first iteration of the outermost loop, where k is 0, this inner loop
           // only does something if we're inside.
 
-          // I assume zline has ended up with the background tiles in the room that you can actually see from where you are
+          // I assume zline has ended up with the background tiles in the room that you can 
+          // actually see from where you are.
           // Relevant values in [0] here are either 2 or 1
-          if (zline[i][j].unknown0 == 2 - k && (!outside || k != 0)) {
+          // ...so 2 - k is either 1 or 0, which are the two fill styles each room could have.
+          // Check that:
+          // - the current tile is set to the type of tile we're drawing on this pass
+          // - AND either we're INSIDE the dungeon, OR we're drawing the 2nd fill style, which 
+          // I guess is the only one that's valid outdoors
+          if (zline[i][j].type == 2 - k && (!outside || k != 0)) {
             // Draw the background tile using the AES custom fill pattern
             fillsq(i, j);
           }
@@ -362,8 +373,8 @@ void rumdraw(char *pan)
       }
     }
   } else {
-    // or alternately, to just blank the whole area. Fill pattern 2 here means solid black.
-    setfill(2);
+    // or alternately, to just blank the whole map area
+    setfill(FILL_TYPE_SOLID_BG);
     for (j = 0; j < 8; j++) {
       for (i = 0; i < 16; i++)
         fillsq(i, j);
@@ -374,10 +385,10 @@ void rumdraw(char *pan)
   vsf_interior(handle, 1); // Solid
   vsf_style(handle, 0);    // Blank (probably colour 1)
   vsf_color(handle, 0);    // Black colour - not really used?
-  v_bar(handle, vxy);   // (255,0) to (255, 199) - a vertical line between the play area and the menu
+  v_bar(handle, vxy);   // (255, 0) to (255, 199) - a vertical line between the play area and the menu
   v_bar(handle, lxy);   // (0, 127) to (244, 128) - a horizontal line 2 pixels high probably above the text area
 
-  // Draw room objects
+  // Draw room objects, and set up zline array
   // 1..13
   for (i = 1; i < 14; i++) {
 
@@ -391,14 +402,14 @@ void rumdraw(char *pan)
 
       if (object->visible) {
         // if (r[30]) {
-        if (new_r->room_has_bg) {
+        if (new_r->is_lit) {
           // Draw the sprite for room object
           blt(&bitmap[object->object_id], obj_x * 16, obj_y * 16);
         }
 
-        zline[obj_x][obj_y].visible = i; // put the object ID into position 1
+        zline[obj_x][obj_y].visible_object = i; // put the object ID into position 1
       } else {
-        zline[obj_x][obj_y].invisible = i; // put the object ID into position 3
+        zline[obj_x][obj_y].invisible_object = i; // put the object ID into position 3
       }
     }
   }
@@ -473,7 +484,7 @@ void rumdraw(char *pan)
     // c[8] = 1;
     object->object_id = new_r->room_unknown_3[i];
     //zline[x][y][1] = i - 134; // 14..18
-    zline[x][y].visible = 14 + i; // 14..18
+    zline[x][y].visible_object = OBJECT_THRONE + i; // 14..18
     invtrap(object->object_id);
     object->movable = 1;
     object->trap = 0;
@@ -485,7 +496,7 @@ void rumdraw(char *pan)
     object->visible = 1;
 
     //if (rumdata[crum][30]) {
-    if (new_rumdata[crum].room_has_bg) {
+    if (new_rumdata[crum].is_lit) {
       drawsq(x, y);
     }
   }
@@ -499,7 +510,7 @@ void rumdraw(char *pan)
       for (j = y - 1; j < y + 2; j++) {
         zline_t *z = &zline[i][j];
 
-        if (z->unknown0 == 1) {
+        if (z->type == MAP_SQUARE_TYPE_1) {
           z->unknown5 += 1;
           z->unknown6 = 1;
           drawsq(i, j);
@@ -546,7 +557,8 @@ void rumdraw(char *pan)
 
         zline_t *z = &zline[x1][y1];
         k = 0;
-        while (k < 100 && (z->unknown0 != 1 || z->visible != 0 || z->monster != 0)) {
+        // while (k < 100 && (z->unknown0 != 1 || z->visible != 0 || z->monster != 0)) {
+        while (k < 100 && (z->type != MAP_SQUARE_TYPE_1 || z->visible_object != 0 || z->monster != 0)) {
           x1 = rnd(13);
           y1 = rnd(7);
           z = &zline[x1][y1];

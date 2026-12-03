@@ -40,7 +40,7 @@ int rob_listen_in(int pc)
   undomsg();
   winker = 0;
   clrinp();
-  obj = zline[x][y].visible;
+  obj = zline[x][y].visible_object;
   // if (obj == 0 || (crumobj[obj][5] != -2 && crumobj[obj][3] < 1) ) {
   if (obj == 0 || (crumobj[obj].hide != -2 && crumobj[obj].target < 1) ) {
     error(ERROR_NOTHING_TO_ROOK_SNOOP);
@@ -96,7 +96,7 @@ int rob_listen_out(int pc)
   // new_r = &new_rumdata[o[3]];
   new_r = &new_rumdata[o->target];
 
-  if (object != zline[x][y].visible) {
+  if (object != zline[x][y].visible_object) {
     return 1;
   }
 

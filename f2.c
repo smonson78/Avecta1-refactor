@@ -131,7 +131,7 @@ int cast_in(int pc)
       return 0;
     }
 
-    if (j == 2 && z->visible == 0) {
+    if (j == 2 && z->visible_object == 0) {
       error(ERROR_NO_OBJECT);
       return 0;
     }
@@ -142,13 +142,13 @@ int cast_in(int pc)
       return 0;
     }
 
-    c[9] = z->visible;
+    c[9] = z->visible_object;
     c[8] = 0;
     c[7] = z->monster;
     c[5] = x;
     c[6] = y;
 
-    new_c->target_object = z->visible;
+    new_c->target_object = z->visible_object;
     new_c->target_inventory = 0;
     new_c->target = z->monster;
     new_c->action_dest_x = x;
@@ -189,13 +189,14 @@ int cast_in(int pc)
     winker = 0;
     undomsg();
     
-    if (!los(pc, x, y) || zline[x][y].unknown0 != 1) {
+    // if (!los(pc, x, y) || zline[x][y].unknown0 != 1) {
+    if (!los(pc, x, y) || zline[x][y].type != MAP_SQUARE_TYPE_1) {
       error(ERROR_NO_LINE_OF_SIGHT);
       return 0;
     }
 
     // if (zline[x][y][1] != 0 && crumobj[zline[x][y][1]][0] < 41) {
-    if (zline[x][y].visible != 0 && crumobj[zline[x][y].visible].object_id < OBJECT_BROADSWORD) {
+    if (zline[x][y].visible_object != 0 && crumobj[zline[x][y].visible_object].object_id < OBJECT_BROADSWORD) {
       error(ERROR_PATH_BLOCKED);
       return 0;
     }
@@ -620,7 +621,7 @@ int cast_out(int pc)
       x = c[26];
       y = c[27];
 
-      if (zline[t[24]][t[25]].unknown5 > 0 || new_rumdata[crum].room_has_bg) {
+      if (zline[t[24]][t[25]].unknown5 > 0 || new_rumdata[crum].is_lit) {
         explode(x, y, 0);
         drawsq(x, y);
       }
@@ -643,12 +644,12 @@ int cast_out(int pc)
           // c is a crumobj! no need to do new_c
 
           // zline[c[6]][c[7]][1] = i;
-          zline[obj2->x][obj2->y].visible = i;
+          zline[obj2->x][obj2->y].visible_object = i;
 
-          // if (new_rumdata[crum].room_has_bg || zline[c[6]][c[7]][5] > 0) {
+          // if (new_rumdata[crum].is_lit || zline[c[6]][c[7]][5] > 0) {
           //   blt(&bitmap[c[0]],16*(c[6]),16*(c[7]));
           // }
-          if (new_rumdata[crum].room_has_bg || zline[obj2->x][obj2->y].unknown5 > 0) {
+          if (new_rumdata[crum].is_lit || zline[obj2->x][obj2->y].unknown5 > 0) {
             blt(&bitmap[obj2->object_id], 16 * obj2->x, 16 * obj2->y);
           }
         }       
@@ -724,7 +725,8 @@ int cast_out(int pc)
       for (i = -1; i < 2; i++) {
         for (j = -1; j < 2; j++) {
           z = &zline[c[5] + i][c[6] +j];
-          if (z->unknown0 == 1) {
+          // if (z->unknown0 == 1) {
+          if (z->type == MAP_SQUARE_TYPE_1) {
             z->unknown6 = 1;
             z->unknown5 += 1;
             drawsq(c[5] + i, c[6] + j);

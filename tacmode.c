@@ -16,22 +16,16 @@
 #include "debug.h"
 #include "tos_compat.h"
 
-/*****************************************************************************/
-/* TACMODE runs the tactical mode of the game, and continues until the hero  */
-/* is victorious or leaves the room, or everyone is dead.  It returns the    */
-/* following code: 0 = no one in the room (so hero is gone and maybe dead),  */
-/* 1 = hero is sole possessor of room, -1 = monsters in sole possession of   */
-/* room, -2 = hero has called an interrupt to play.                          */
-/*****************************************************************************/
-
-
+// bit = sprite ID
 int xmon(int room, int bit, int x, int y)
 {
   // char *r = monbuf;
-  int j, i = 1;
+  // int j, i = 1;
   
-  if (bit < 119 && bit > 115) {
-    bit = 110;
+  // if (bit < 119 && bit > 115) {
+  if (bit <= SPRITE_PEDESTRIAN_3 && bit >= SPRITE_PEDESTRIAN_1) {
+    // bit = 110;
+    bit = SPRITE_DISCO_QUEEN;
   }
 
   // i starts at 1 and continues 4 at a time until reaching 317.
@@ -46,29 +40,50 @@ int xmon(int room, int bit, int x, int y)
   //   (*(r+i+3))/16 != y ) && i < 320) {
   //   i += 4;
   // }
-  while (
-    (
-      monbuf[i] != bit 
-      || monbuf[i + 1] != room 
-      || monbuf[i + 3] % 16 != x 
-      || monbuf[i + 3] / 16 != y
-    //) && i < 320) {
-    ) && i < 316) {
-    i += 4;
+  // while (
+  //   (
+  //     monbuf[i] != bit 
+  //     || monbuf[i + 1] != room 
+  //     || monbuf[i + 3] % 16 != x 
+  //     || monbuf[i + 3] / 16 != y
+  //   //) && i < 320) {
+  //   ) && i < 316) {
+  //   i += 4;
+  // }
+  // Search for the monbuf indicated by bit (sprite), x, and y in monbuf
+  monbuf_t *m;
+  int i;
+  for (i = 0; i < 79; i++) {
+    m = &monbuf[i];
+    if (m->unknown0 == bit && m->unknown1 == room && m->unknown3 % 16 == x && m->unknown3 / 16 == y) {
+      break;
+    }
   }
 
-  if (i >= 316) {
-    return 0;
+  if (i >= 79) {
+    // Didn't find it!
+    return ERR_FAILURE;
   }
 
   // Zero out the four bytes from monbuf[i] to monbuf[i + 3]
-  for (j = i; j < i + 4 ; j++) {
-    monbuf[j] = 0;
-  }
+  // for (j = i; j < i + 4 ; j++) {
+  //   monbuf[j] = 0;
+  // }
+  m->unknown0 = 0;
+  m->unknown1 = 0;
+  m->unknown2 = 0;
+  m->unknown3 = 0;
   
-  return 1;
+  return ERR_SUCCESS;
 }
 
+/*****************************************************************************/
+/* TACMODE runs the tactical mode of the game, and continues until the hero  */
+/* is victorious or leaves the room, or everyone is dead.  It returns the    */
+/* following code: 0 = no one in the room (so hero is gone and maybe dead),  */
+/* 1 = hero is sole possessor of room, -1 = monsters in sole possession of   */
+/* room, -2 = hero has called an interrupt to play.                          */
+/*****************************************************************************/
 int tacmode() {
   int flag, i, j = 0, k, n, p, timer = 0, x, y;
   int actlist[13];

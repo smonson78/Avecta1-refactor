@@ -170,7 +170,12 @@ int fileio(int flow) {
       Fwrite(filehandle, (long)6, pursuit) < 6  ||
       Fwrite(filehandle, (long)20, pname) < 20 ||
       Fwrite(filehandle, (long)80, invnpc) < 80 ||
-      Fwrite(filehandle, (long)320, monbuf) < 320 ) {
+      // Fwrite(filehandle, (long)320, monbuf) < 320 ) {
+      Fwrite(filehandle, 1, &monbuf_0) < 1 ||
+      Fwrite(filehandle, sizeof(monbuf), monbuf) < sizeof(monbuf) ||
+      Fwrite(filehandle, 1, &monbuf_317) < 1 ||
+      Fwrite(filehandle, 1, &monbuf_318) < 1 ||
+      Fwrite(filehandle, 1, &monbuf_319) < 1) {
       Fclose(filehandle);
       return -1;
     } else {
@@ -195,12 +200,17 @@ int fileio(int flow) {
       Fread(filehandle, (long)12403, &new_rumdata[1]) < 12403 ||
       Fread(filehandle, (long)320, putbuf) < 320 ||
       Fread(filehandle, (long)480, trigval) < 480 ||
-      Fread(filehandle, sizeof(specbuf), &specbuf) < 40 ||
+      Fread(filehandle, sizeof(specbuf), &specbuf) < sizeof(specbuf) ||
       Fread(filehandle, (long)720, curmon) < 720 ||
       Fread(filehandle, (long)6, pursuit) < 6  ||
       Fread(filehandle, (long)20, pname) < 20 ||
       Fread(filehandle, (long)80, invnpc) < 80 ||
-      Fread(filehandle, (long)320, monbuf) < 320 ) {
+      // Fread(filehandle, (long)320, monbuf) < 320 ) {
+      Fread(filehandle, 1, &monbuf_0) < 1 ||
+      Fread(filehandle, sizeof(monbuf), monbuf) < sizeof(monbuf) ||
+      Fread(filehandle, 1, &monbuf_317) < 1 ||
+      Fread(filehandle, 1, &monbuf_318) < 1 ||
+      Fread(filehandle, 1, &monbuf_319) < 1) {
       Fclose(filehandle);
       return -1;
     } else {

@@ -338,8 +338,8 @@ int setflee(int npc)
       c[22] = c[24];
       c[23] = c[25];
 
-      new_c->unknown22 = new_c->x;
-      new_c->unknown23 = new_c->y;
+      new_c->last_position_x = new_c->x;
+      new_c->last_position_y = new_c->y;
 
 
       nextxy(c[22], c[23], c[26], c[27], c[24], c[25], &x, &y);
@@ -428,7 +428,8 @@ int setmove(int npc, int flag)
           new_c->dest_x = new_c->x + x;
           new_c->dest_y = new_c->y + y;          
 
-          if (zline[c[26]][c[27]].unknown0 != 1) {
+          // if (zline[c[26]][c[27]].unknown0 != 1) {
+          if (zline[new_c->dest_x][new_c->dest_y].type != MAP_SQUARE_TYPE_1) {
             // A little random movement!
             int rand_x = rnd(3);
             int rand_y = rnd(3);
@@ -472,11 +473,15 @@ int setmove(int npc, int flag)
   }
 
   if (!flag) {
-    if (c[24] == c[26] && c[25] == c[27]) {
+    // Did the character reach their destination?
+    // if (c[24] == c[26] && c[25] == c[27]) {
+    if (new_c->x == new_c->dest_x && new_c->y == new_c->dest_y) {
       return 0;
     }
 
-    nextxy(c[22], c[23], c[26], c[27], c[24], c[25], &xdes, &ydes);
+    // nextxy(c[22], c[23], c[26], c[27], c[24], c[25], &xdes, &ydes);
+    nextxy(new_c->last_position_x, new_c->last_position_y, 
+      new_c->dest_x, new_c->dest_y, new_c->x, new_c->y, &xdes, &ydes);
     c[28] = xdes;
     c[29] = ydes;
     new_c->move_to_x = xdes;
@@ -489,20 +494,31 @@ int setmove(int npc, int flag)
         i = 1;     /* must check to see if square is open */
         j = 1;
         xdes = c[28];
-        ydes = c[29];      
+        ydes = c[29];
         l = xdes - c[24];
         m = ydes - c[25];
         do {
           x = c[24] + (i * l);
           y = c[25] + (j * m);
           z = &zline[x][y];
-          if (z->unknown0 == 1 && z->unknown6 == 0 && z->monster == 0 && 
-            (x != c[24] || y != c[25]) ) {
-            if (z->visible != 0 && (npc < 4 || !c[37]) && 
-              (n = crumobj[z->visible].object_id) < 41) {
+          // if (z->unknown0 == 1 && z->unknown6 == 0 && z->monster == 0 && 
+            // (x != c[24] || y != c[25])) {
+          if (z->type == MAP_SQUARE_TYPE_1 && z->unknown6 == 0 && z->monster == 0 && 
+            (x != new_c->x || y != new_c->y)) {
+
+            n = crumobj[z->visible_object].object_id;
+
+            // less than broadsword means it blocks your path rather than you stepping over it.
+            // if (z->visible_object != 0 && (npc < 4 || !c[37]) && 
+            //   (n = crumobj[z->visible_object].object_id) < OBJECT_BROADSWORD) {
+            if (z->visible_object != 0 && (IS_CHARACTER(npc) || !new_c->perception) && 
+              n < OBJECT_BROADSWORD) {
               
-              if (c[51] > weight[n] && weight[n] != -1) {
-                if (!move(z->visible, 1, x, y)) {
+              // Could this be a bug? 51, magic_level - instead of 50, physical_strength
+              // if (c[51] > weight[n] && weight[n] != -1) {
+              if (new_c->magic_level > weight[n] && weight[n] != -1) {
+                // Move the object randomly out of the way
+                if (!move(z->visible_object, 1, x, y)) {
                   goto next;
                 }
               } else {
@@ -610,7 +626,7 @@ int setmove(int npc, int flag)
         new_c->move_to_x = xdes;
         new_c->move_to_y = ydes;
 
-        if (zline[xdes][ydes].unknown0 != 0) {
+        if (zline[xdes][ydes].type != MAP_SQUARE_TYPE_VOID) {
           break;
         }
       }
@@ -920,8 +936,8 @@ int friend(int npc)
   int i, j, x = player->x, y = player->y;
 
   // Characters only:
-  // if (npc < 4 && new_rumdata[crum].room_has_bg == 0 && c[41] < 3 && c[42] > 0) {
-  if (npc < 4 && new_rumdata[crum].room_has_bg == 0 && p->lit_torch_turns < 3 && p->unlit_torches > 0) {
+  // if (npc < 4 && new_rumdata[crum].is_lit == 0 && c[41] < 3 && c[42] > 0) {
+  if (npc < 4 && new_rumdata[crum].is_lit == 0 && p->lit_torch_turns < 3 && p->unlit_torches > 0) {
     // If room is dark and character has less than three turns of torchlight left, 
     // and still has unlit torches: light a torch
 

@@ -351,7 +351,7 @@ int loadnew() {
 
   check_curmon("at start of loadnew");
 
-  int fhandle, i, j, old, d1 = 0, d2 = 0, d3 = 0, flag = 0;
+  int fhandle, i, old, d1 = 0, d2 = 0, d3 = 0, flag = 0;
 
   old = dungeon;
   if (new == 0) {
@@ -375,14 +375,19 @@ int loadnew() {
       selllist[i].attitude = 0;
     }
 
-    for (i = 1; i < 320; i += 4) {
-      if (old == 2 && !flag && lev > 0 && monbuf[i] == 112) {
+    // for (i = 1; i < 320; i += 4) {
+    for (i = 0; i < 79; i++) {
+      // if (old == 2 && !flag && lev > 0 && monbuf[i] == 112) {
+      if (old == 2 && !flag && lev > 0 && monbuf[i].unknown0 == 112) {
         continue;
       }
 
-      for (j = 0; j < 4; j++) {
-        monbuf[i + (j++)] = 0;
-      }
+      // This is weird. Zero out offset i + 0 and i + 2. Skip 1 and 3.
+      // for (j = 0; j < 4; j++) {
+      //   monbuf[i + (j++)] = 0;
+      // }
+      monbuf[i].unknown0 = 0;
+      monbuf[i].unknown2 = 0;
     }
 
     // Clear "dirty" flags on the three dungeons
@@ -530,7 +535,13 @@ int loadnew() {
   Fread(fhandle, sizeof(specbuf), &specbuf);
   
   if (dungeon != DUNGEON_NONE && specbuf.dirty_dungeon[dungeon - 1]) {
+    // Fread(fhandle, sizeof(monbuf), monbuf);
+    Fread(fhandle, 1, &monbuf_0);
     Fread(fhandle, sizeof(monbuf), monbuf);
+    Fread(fhandle, 1, &monbuf_317);
+    Fread(fhandle, 1, &monbuf_318);
+    Fread(fhandle, 1, &monbuf_319);
+
   } else {
     if (new || dungeon == DUNGEON_NONE) {
 
@@ -542,10 +553,14 @@ int loadnew() {
   }
 
   if (flag) {
+    // Not sure what this comment means yet.
     /* got killed outside of Kilkaney */
-    monbuf[1] = 112;
-    monbuf[2] = 30;
-    monbuf[4] = 38;
+    // monbuf[1] = 112;
+    // monbuf[2] = 30;
+    // monbuf[4] = 38;
+    monbuf[0].unknown0 = 112;
+    monbuf[0].unknown1 = 30;
+    monbuf[0].unknown3 = 38;
   }
 
   Fclose(fhandle);

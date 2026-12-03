@@ -49,7 +49,7 @@ int sgetxy(int16_t *x, int16_t *y, int type, int top1, int bot, int *ret)
     new_c = &new_curmon[winker - 1];
   }
 
-  light = new_rumdata[crum].room_has_bg;
+  light = new_rumdata[crum].is_lit;
 
   // Clear keyboard buffer by reading everything
   while (check_char_waiting() != 0) {
@@ -275,7 +275,9 @@ int sgetxy(int16_t *x, int16_t *y, int type, int top1, int bot, int *ret)
       } 
 
       // if (newx < 16 && newy < 8 && (*z == 1 || (*z == 2 && z[1] != 0 ) ) ) {
-      if (newx < 16 && newy < 8 && (z->unknown0 == 1 || (z->unknown0 == 2 && z->visible != 0 ) ) ) {
+      if (newx < MAP_SIZE_X && newy < MAP_SIZE_Y 
+        && (z->type == MAP_SQUARE_TYPE_1 || (z->type == MAP_SQUARE_TYPE_2 && z->visible_object != 0 ))) {
+
         if (newx != oldx || newy != oldy) {
           Vsync();
           if (tflag) {
@@ -463,7 +465,7 @@ int lom(int pc, int x, int y)
     return 1;
   }
 
-  if (!zline[x][y].unknown5 && !new_rumdata[crum].room_has_bg && pc < 4) { /* the square is dark */
+  if (!zline[x][y].unknown5 && !new_rumdata[crum].is_lit && pc < 4) { /* the square is dark */
     return 0;
   }
 
@@ -482,15 +484,16 @@ int lom(int pc, int x, int y)
   while ( (x != x2) || (y != y2) ) {
     if (q == 1) {
       z = &zline[x][y];
-      z1 = crumobj[z->visible].object_id;
+      z1 = crumobj[z->visible_object].object_id;
       
-      if (z->visible != 0) {
+      if (z->visible_object != 0) {
         if (z1 < 41 && z1 > 1) {
           return 0;
         }
       }
 
-      if (z->monster != 0 || z->unknown0 == 0 || (z->unknown0 == 2 && z1 == 0)) {
+      // if (z->monster != 0 || z->type == 0 || (z->type == 2 && z1 == 0)) {
+      if (z->monster != 0 || z->type == MAP_SQUARE_TYPE_VOID || (z->type == MAP_SQUARE_TYPE_2 && z1 == 0)) {
         return 0;    
       }
 
@@ -542,7 +545,7 @@ int los(int pc, int x, int y)
     return 1;
   }
 
-  if (!zline[x][y].unknown5 && !new_rumdata[crum].room_has_bg && pc < 4) {
+  if (!zline[x][y].unknown5 && !new_rumdata[crum].is_lit && pc < 4) {
     /* the square is dark */
     return 0;
   }
@@ -563,9 +566,10 @@ int los(int pc, int x, int y)
     
     if (q == 1) {
       z = &zline[x][y];
-      z1 = crumobj[z->visible].object_id;
+      z1 = crumobj[z->visible_object].object_id;
       
-      if (z->unknown0 != 1 || (z->visible != 0 && z1 == 1)) {
+      // if (z->unknown0 != 1 || (z->visible != 0 && z1 == 1)) {
+      if (z->type != MAP_SQUARE_TYPE_1 || (z->visible_object != 0 && z1 == 1)) {
         return 0;
       }
       q = 0;  /* all this is stored in zline array for each room     */
@@ -733,7 +737,7 @@ int move(int obj, int flag, int x, int y)
   room_object_t *c = &crumobj[obj];
   zline_t *z;
   int done, i, j;
-  int light = new_rumdata[crum].room_has_bg;
+  int light = new_rumdata[crum].is_lit;
 
   if (flag) {
     done = 0;
@@ -745,20 +749,21 @@ int move(int obj, int flag, int x, int y)
 
         z = &zline[x + i][y + j];
         // if (*z == 1 && z[1] == 0 && z[2] == 0 &&
-        if (z->unknown0 == 1 && z->visible == 0 && z->monster == 0 &&
-          (curmon[0][24] != x + i || curmon[0][25] != y + j)) {
+        if (z->type == MAP_SQUARE_TYPE_1 && z->visible_object == 0 && z->monster == 0 &&
+          // (curmon[0][24] != x + i || curmon[0][25] != y + j)) {
+          (player->x != x + i || player->y != y + j)) {
           //   (new_curmon[0].x != x+i || new_curmon[0].y != y+j)) {
           if (obj > 13) {
             xobj(c->object_id, crum);
           }
 
-          zline[x][y].visible = 0;
+          zline[x][y].visible_object = 0;
 
           if (light || zline[x][y].unknown5 > 0) {
             drawsq(x, y);
           }
 
-          z->visible = obj;
+          z->visible_object = obj;
           c->x = x + i;
           c->y = y + j;
 
@@ -782,7 +787,7 @@ int move(int obj, int flag, int x, int y)
   }
 
   if (!flag) {
-    zline[c->x][c->y].visible = 0;
+    zline[c->x][c->y].visible_object = 0;
     
     if (light || zline[c->x][c->y].unknown5 > 0) {
       drawsq(c->x, c->y);
@@ -790,7 +795,7 @@ int move(int obj, int flag, int x, int y)
 
     c->x = x;
     c->y = y;
-    zline[x][y].visible = obj;
+    zline[x][y].visible_object = obj;
 
     if (light || zline[x][y].unknown5 > 0) {
       drawsq(x, y);

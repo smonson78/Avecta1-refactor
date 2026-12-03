@@ -42,9 +42,9 @@ int destroy(int type, int num)
     // }
     memset(object, 0, sizeof(room_object_t));
 
-    z->visible = 0;
+    z->visible_object = 0;
 
-    if (z->unknown5 > 0 || new_rumdata[crum].room_has_bg) {
+    if (z->unknown5 > 0 || new_rumdata[crum].is_lit) {
       drawsq(x, y);
     }
   }
@@ -68,7 +68,7 @@ int make(int id, int take, int trap, int con, int nmsg, int hide, int x, int y, 
   int i;
   room_object_t *c;
 
-  i = zline[x][y].visible;
+  i = zline[x][y].visible_object;
 
   if (i != 0) {
     destroy(1, i);
@@ -93,10 +93,10 @@ int make(int id, int take, int trap, int con, int nmsg, int hide, int x, int y, 
   c->y = y;
   c->visible = vis;
 
-  zline[x][y].visible = i;
+  zline[x][y].visible_object = i;
 
-  // if (c[8] == 1 && (new_rumdata[crum].room_has_bg == 1 || zline[x][y][5] == 1)) {
-  if (c->visible == 1 && (new_rumdata[crum].room_has_bg == 1 || zline[x][y].unknown5 == 1)) {    
+  // if (c[8] == 1 && (new_rumdata[crum].is_lit == 1 || zline[x][y][5] == 1)) {
+  if (c->visible == 1 && (new_rumdata[crum].is_lit == 1 || zline[x][y].unknown5 == 1)) {    
     drawsq(x, y);
   }
   return i;
@@ -163,13 +163,13 @@ int blowup(int x, int y)
   }
 
   // if (z[1] > 0 && crumobj[z[1]][0] != 49) {
-  if (z->visible > 0 && crumobj[z->visible].object_id != OBJECT_RUNE) {
-    c = &crumobj[z->visible];
+  if (z->visible_object > 0 && crumobj[z->visible_object].object_id != OBJECT_RUNE) {
+    c = &crumobj[z->visible_object];
     // if (c[3] != 0 || c[2] != 0) {
     if (c->target != 0 || c->trap != 0) {
       return 1;
     }
-    destroy(1, z->visible);
+    destroy(1, z->visible_object);
   }
 
   return 1;

@@ -48,7 +48,8 @@ int exit_in(int pc)
       // -1, 0, 1
       for (j = -1; j < 2; j++) {
        
-        if (zline[x + i][y + j].unknown0 == 2 && i * j == 0 && (i != 0 || j != 0)) { 
+        // if (zline[x + i][y + j].unknown0 == 2 && i * j == 0 && (i != 0 || j != 0)) { 
+        if (zline[x + i][y + j].type == MAP_SQUARE_TYPE_2 && i * j == 0 && (i != 0 || j != 0)) { 
           if (i == -1) {
             c[24] = 5;
             c[30] -= 1;
@@ -132,23 +133,23 @@ int exit_in(int pc)
   z = &zline[x][y];
   
   // if (crumobj[z[1]][3] == 0) {
-  if (crumobj[z->visible].target == 0) {
+  if (crumobj[z->visible_object].target == 0) {
     error(ERROR_NO_EXIT);
     return 0;
   }
 
   c[7] = c[8] = 0;      
-  c[9] = z->visible;
+  c[9] = z->visible_object;
   // c[10] = crumobj[z[1]][3];
-  c[10] = crumobj[z->visible].target;
+  c[10] = crumobj[z->visible_object].target;
   c[15] = 9;
   c[16] = 6;
 
   ch->player.target = 0;
   ch->player.target_inventory = 0;
-  ch->player.target_object = z->visible;
+  ch->player.target_object = z->visible_object;
   // ch->player.spell_cast = crumobj[z[1]][3];
-  ch->player.spell_cast = crumobj[z->visible].target;
+  ch->player.spell_cast = crumobj[z->visible_object].target;
   ch->player.command = ACTION_EXIT;
   ch->player.time_until_next_move = 6;
 
@@ -173,8 +174,8 @@ int exit_out(int pc)
   }
 
   z->monster = 0;
-  // if (z[5] > 0 || new_rumdata[c[30]].room_has_bg) {
-  if (z->unknown5 > 0 || new_rumdata[ch->player.current_room].room_has_bg) {
+  // if (z[5] > 0 || new_rumdata[c[30]].is_lit) {
+  if (z->unknown5 > 0 || new_rumdata[ch->player.current_room].is_lit) {
     Vsync();
     storsc(storbuf[pc], 16 * x, 16 * y, 1, addr);
   }
@@ -186,9 +187,9 @@ int exit_out(int pc)
   if (!IS_PLAYER(pc)) {
     z = &zline[c[26]][c[27]];
     // c[30] = crumobj[z[1]][3];
-    c[30] = crumobj[z->visible].target;
+    c[30] = crumobj[z->visible_object].target;
     // ch->player.current_room = crumobj[z[1]][3];
-    ch->player.current_room = crumobj[z->visible].target;
+    ch->player.current_room = crumobj[z->visible_object].target;
     
     if (mode) {
       dorep();

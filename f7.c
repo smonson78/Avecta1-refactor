@@ -62,7 +62,7 @@ int take_drop_in(int pc)
   self = x == new_c->x && y == new_c->y ? 1 : 0;
 
   if (ret == 0 && !self) {
-    if ((object = zline[x][y].visible) == 0) {
+    if ((object = zline[x][y].visible_object) == 0) {
       error(ERROR_NOTHING_TO_TAKE);
       return 0;
     }
@@ -90,8 +90,8 @@ int take_drop_in(int pc)
   new_c->target_object = 0;
   
   if (ret == 0 && !self) {
-    c[9] = zline[x][y].visible;
-    new_c->target_object = zline[x][y].visible;
+    c[9] = zline[x][y].visible_object;
+    new_c->target_object = zline[x][y].visible_object;
     c[10] = 0;
     c[15] = 7;  
     c[16] = 6;
@@ -130,7 +130,7 @@ int take_drop_in(int pc)
     z = &zline[x][y];
     // NOTE ASSIGNMENT:
     // if (z[0] == 0 || ( (k = z[1] ) != 0 && crumobj[k][5] < 0) ) {
-    if (z->unknown0 == 0 || ((k = z->visible) != 0 && crumobj[k].hide < 0)) {
+    if (z->type == MAP_SQUARE_TYPE_VOID || ((k = z->visible_object) != 0 && crumobj[k].hide < 0)) {
       error(ERROR_OBJECT_IS_CLOSED);
       return 0;
     }
@@ -204,7 +204,7 @@ int take_drop_out(int pc)
     return 1;
   }
 
-  if (j > 0 && (k = zline[x][y].visible) == 0 && slotnum() == 0) {
+  if (j > 0 && (k = zline[x][y].visible_object) == 0 && slotnum() == 0) {
     prnt("-> Supernatural forces prevent %s from dropping the %s!", w1,
         obj[c[8]]);
     return 1;
@@ -298,9 +298,9 @@ int take_drop_out(int pc)
     z->trap = 0;
     z->target = 0;
 
-    zline[x][y].visible = i;
+    zline[x][y].visible_object = i;
 
-    if (zline[x][y].unknown5 > 0 || new_rumdata[crum].room_has_bg) {
+    if (zline[x][y].unknown5 > 0 || new_rumdata[crum].is_lit) {
       drawsq(x,y);
     }
   }
@@ -352,7 +352,7 @@ int take_drop_out(int pc)
       return 1;
     }
 
-    id = zline[x][y].visible;
+    id = zline[x][y].visible_object;
 
     // k = crumobj[id][0];
     k = crumobj[id].object_id;
@@ -394,7 +394,7 @@ int take_drop_out(int pc)
       // check_rumdata("o7 position 2");
     }
 
-    zline[x][y].visible = 0;
+    zline[x][y].visible_object = 0;
 
     c[5] = x;
     c[6] = y;
@@ -410,7 +410,7 @@ int take_drop_out(int pc)
 
     attack(pc, x, y);
 
-    if (new_rumdata[crum].room_has_bg || zline[x][y].unknown5 > 0) {
+    if (new_rumdata[crum].is_lit || zline[x][y].unknown5 > 0) {
       drawsq(x, y);
     }
   }

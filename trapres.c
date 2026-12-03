@@ -67,8 +67,8 @@ void trapres(int pc, int type, int x, int y)
       break;
     }
 
-    untrap(zline[x][y].visible);
-    destroy(1, zline[x][y].visible);
+    untrap(zline[x][y].visible_object);
+    destroy(1, zline[x][y].visible_object);
     flash();
     drawsq(x, y);
     prnt("-> The exit behind %s suddenly disappears!", s2);
@@ -429,8 +429,8 @@ void trapres(int pc, int type, int x, int y)
         z = &zline[x][y];
       // } while (z->unknown0 != 1 || z->visible != 0 || (curmon[0][24] == x && curmon[0][25] == y) || z[2] != 0 ||
       //   dist(x, y, 0, c[24], c[25], 0) < 7);
-      } while (z->unknown0 != 1 || z->visible != 0 || (player->x == x && player->y == y) || z->monster != 0 ||
-        dist(x, y, c[24], c[25]) < 7);
+      } while (z->type != MAP_SQUARE_TYPE_1 || z->visible_object != 0 || (player->x == x && player->y == y) 
+        || z->monster != 0 || dist(x, y, c[24], c[25]) < 7);
 
       c[26] = x;
       c[27] = y;
@@ -741,9 +741,9 @@ void trapres(int pc, int type, int x, int y)
 
   case 25: /* generic end up in a weird outside room situation */
     // c[30] = crumobj[z[1]][3];
-    c[30] = crumobj[z->visible].target;
+    c[30] = crumobj[z->visible_object].target;
     // new_c->current_room = crumobj[z[1]][3];
-    new_c->monster.current_room = crumobj[z->visible].target;
+    new_c->monster.current_room = crumobj[z->visible_object].target;
     outside = 0;
     fromout = 2;
     c[4] = c[7];
@@ -800,12 +800,12 @@ void trapres(int pc, int type, int x, int y)
       }
       prnt("-> The mask drops, and %s's original appearance is restored!", s2);
       c[4] = (pc == 0 ? 81 : 97);
-      new_c->monster.sprite_id = (pc == 0 ? 81 : 97);
+      new_c->monster.sprite_id = (pc == 0 ? SPRITE_PLAYER_NORMAL : SPRITE_BARBARIAN);
     }
     break;
 
   case 29: /* dropped black ball */
-    flag = zline[c[5]][c[6]].visible;
+    flag = zline[c[5]][c[6]].visible_object;
     // if (crumobj[flag][0] != 66 || dungeon == 2) {
     if (crumobj[flag].object_id != OBJECT_BLACK_BALL || dungeon == 2) {
       break;
