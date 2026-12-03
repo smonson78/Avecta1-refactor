@@ -434,7 +434,12 @@ int loadnew() {
       Fwrite(fhandle, (long)320, putbuf) < 320 ||
       Fwrite(fhandle, (long)480, trigval) < 480 ||
       Fwrite(fhandle, sizeof(specbuf), &specbuf) < sizeof(specbuf) ||
-      Fwrite(fhandle, (long)320, monbuf) < 320) {
+      // Fwrite(fhandle, (long)320, monbuf) < 320) {
+      Fwrite(fhandle, 1, &monbuf_0) < 1 ||
+      Fwrite(fhandle, sizeof(monbuf), monbuf) < sizeof(monbuf) ||
+      Fwrite(fhandle, 1, &monbuf_317) < 1 ||
+      Fwrite(fhandle, 1, &monbuf_318) < 1 ||
+      Fwrite(fhandle, 1, &monbuf_319) < 1) {
         Fclose(fhandle);
         return 0;
     }
