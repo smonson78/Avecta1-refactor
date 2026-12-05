@@ -319,7 +319,8 @@ int take_drop_out(int pc)
       
       if (invtrig[k] == c[8]) {
         for (l = 1; l < 14; l++) {
-          if (triglist[l] == c[8] ) {
+          // if (triglist[l] == c[8] ) {
+          if (triglist[l] == new_c->player.target_inventory) {
             t = trigval[triglist[l]];
             if ((t[0] & 16) && t[3] == 7) {
               // trapres(pc, t[5], c[24], c[25]);

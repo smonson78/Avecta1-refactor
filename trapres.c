@@ -202,27 +202,36 @@ void trapres(int pc, int type, int x, int y)
     }
     break;
 
-  case 20: /* black key stuff */
+  case TRAP_BLACK_KEY: /* black key stuff */
     // if (c[8] == 0 || c[10] == 0 || crumobj[c[9]][0] != 1) {
-    if (c[8] == 0 || c[10] == 0 || crumobj[c[9]].object_id != OBJECT_DOOR) {
+    if (new_c->player.target_inventory == 0 || new_c->player.spell_cast == 0 
+      || crumobj[new_c->player.target_object].object_id != OBJECT_DOOR) {
       break;
     }
 
-    if (c[8] != c[45]) {
-      putaway(pc, c[45]);
-      remove_object(1, c[8]);
-      c[45] = c[8];
+    // if (c[8] != c[45]) {
+    if (new_c->player.target_inventory != new_c->player.good_hand) {
+      // putaway(pc, c[45]);
+      putaway(pc, new_c->player.good_hand);
+      // remove_object(1, c[8]);
+      remove_object(1, new_c->player.target_inventory);
+      // c[45] = c[8];
+      c[45] = new_c->player.target_inventory;
       new_c->player.good_hand = new_c->player.target_inventory;
     }
 
-    if (c[8] != 50) {
-      prnt("-> The %s doesn't fit in the door's keyhole!", obj[c[8]]);
+    // if (c[8] != 50) {
+    if (new_c->player.target_inventory != OBJECT_BLACK_KEY) {
+      // prnt("-> The %s doesn't fit in the door's keyhole!", obj[c[8]]);
+      prnt("-> The %s doesn't fit in the door's keyhole!", obj[new_c->player.target_inventory]);
       break;
     } else {
       prnt("-> The black key turns and the door unlocks!  "
         "The black key pops back into %s's hand!", s2);
+      // NOTE hard-coded object 1 is probably the door, new_c->player.target_object
       // crumobj[1][3] = 8;
-      crumobj[1].target = 8;
+      // crumobj[1].target = 8;
+      crumobj[new_c->player.target_object].target = 8;
     }
     break;
 

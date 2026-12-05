@@ -460,12 +460,12 @@ int setmove(int npc, int flag)
     // Monsters
     c[15] = 9;
     c[16] = 6;
-    c[9] = crumobj[c[18]].target;
+    // c[9] = crumobj[c[18]].target;
+    c[9] = crumobj[new_c->unknown18].target;
 
     new_c->command = ACTION_EXIT;
     new_c->time_until_next_move = 6;
     // This is a bit of a concern because it doesn't seem to make sense
-    // NOTE this is the only time unknown18 is read.
     // Usually it is set to an action (verb) number.
     new_c->target_object = crumobj[new_c->unknown18].target;
 
@@ -585,8 +585,9 @@ int setmove(int npc, int flag)
         c = curmon[j];
         new_c = &new_curmon[j];
 
-        if (c[0] == 0 || c[18] == 1 || c[15] != 1 || j == npc || c[30] !=
-          crum || c[39] != tar) {
+        // if (c[0] == 0 || c[18] == 1 || c[15] != 1 || j == npc || c[30] != crum || c[39] != tar) {
+        if (new_c->in_use == 0 || new_c->unknown18 == ACTION_ATTACK 
+          || new_c->command != ACTION_ATTACK || j == npc || new_c->current_room != crum || new_c->attack_target != tar) {
             continue;
         }
         k++;                  /* k counts number of other active monsters */
@@ -596,7 +597,9 @@ int setmove(int npc, int flag)
       c = curmon[npc];
       new_c = &new_curmon[npc];
 
-      if (t[15] == 4) {       /* target in motion                        */
+      /* target in motion */
+      // if (t[15] == 4) {
+      if (new_t->command == ACTION_MOVE) {
         if (k > 0) {          /* somebody's already stompin' his butt    */
           nextxy(c[24], c[25], t[24], t[25], c[24], c[25], &xdes, &ydes);
         } else { /* he's not being attacked */

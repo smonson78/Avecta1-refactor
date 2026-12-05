@@ -132,7 +132,8 @@ int rob_listen_out(int pc)
         obj[o->object_id]);
   }
 
-  if (flag == 0 && c[18] != 10) {
+  // if (flag == 0 && c[18] != 10) {
+  if (flag == 0 && new_c->unknown18 != ACTION_ROOK_SNOOP) {
     // prnt("-> %s has no success with the %s!", w, obj[o[0]]);
     prnt("-> %s has no success with the %s!", w, obj[o->object_id]);
   }
@@ -140,6 +141,6 @@ int rob_listen_out(int pc)
   c[18] = 10;
   new_c->unknown18 = ACTION_ROOK_SNOOP;
 
-  debug_printf("< o10()\n");
+  debug_printf("< rob_listen_out()\n");
   return 1;
 }

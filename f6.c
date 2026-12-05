@@ -58,7 +58,6 @@ int search_out(int pc)
 
   check_curmon("search_out start");
 
-  // if (pc == 0 && c[18] != 6) {
   if (IS_PLAYER(pc) && new_c->unknown18 != ACTION_SEARCH) {
     prnt("-> %s searches nearby...", w);
   }
@@ -138,7 +137,7 @@ int search_out(int pc)
             
             prnt("-> %s breaks off the search to take the %s.", w, obj[k]);
 
-            return 1;
+            return ACTION_RESULT_COMPLETED;
           }
 
           m += 4;
@@ -151,7 +150,7 @@ int search_out(int pc)
       }
 
       // if (z[1] != 0 && crumobj[z[1]][5] == -2 && c[18] != 6) {
-      if (z->visible_object != 0 && crumobj[z->visible_object].hide == -2 && c[18] != 6) {
+      if (z->visible_object != 0 && crumobj[z->visible_object].hide == -2 && new_c->unknown18 != ACTION_SEARCH) {
         // prnt("-> %s notices the %s is locked!", w, obj[crumobj[z[1]][0]]);
         prnt("-> %s notices the %s is locked!", w, obj[crumobj[z->visible_object].object_id]);
       }
@@ -188,7 +187,8 @@ int search_out(int pc)
     }
   }    
 
-  if (num == 0 && c[18] != 6 && (pc != 3 || c[38] == 1)) {
+  // if (num == 0 && c[18] != 6 && (pc != 3 || c[38] == 1)) {
+  if (num == 0 && new_c->unknown18 != ACTION_SEARCH && (pc != 3 || new_c->controlled == 1)) {
     prnt("-> %s discovers nothing.", w);
     c[18] = 6;
     new_c->unknown18 = ACTION_SEARCH;
@@ -196,6 +196,6 @@ int search_out(int pc)
 
   check_curmon("search_out end");
 
-  return 1;
+  return ACTION_RESULT_COMPLETED;
 }
 

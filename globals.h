@@ -356,6 +356,7 @@ enum action_t {
 #define INTELLIGENCE_FRIEND 4
 #define INTELLIGENCE_DEFAULT 7
 
+#define OBJECT_NONE 0
 #define OBJECT_DOOR 1
 #define OBJECT_THRONE 14
 #define OBJECT_ECTOPLASMIC_CONVERTER 25
@@ -366,6 +367,7 @@ enum action_t {
 #define OBJECT_BOW 45
 #define OBJECT_BONE_KEY 46
 #define OBJECT_RUNE 49
+#define OBJECT_BLACK_KEY 50
 #define OBJECT_ROD 52
 #define OBJECT_BOURBON 53
 #define OBJECT_GARLIC_BUD 56
@@ -404,6 +406,7 @@ enum action_t {
 #define TRAP_TAKE_BONE_KEY 5
 #define TRAP_RELEASE_EIRIK 6
 #define TRAP_FORGE_ROOM_DAMAGE 15
+#define TRAP_BLACK_KEY 20
 // This trap number is also assigned to the inert tapestry in the Duke's throne
 // room, but it doesn't do anything there.
 #define TRAP_ENTER_KILKANEY 23

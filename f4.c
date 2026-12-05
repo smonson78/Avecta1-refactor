@@ -112,8 +112,7 @@ int move_out(int pc)
 
   // if (pc == 0) {
   if (IS_PLAYER(pc)) {
-    // if (c[18] != 4) {
-    if (new_c->unknown18 != 4) {
+    if (new_c->unknown18 != ACTION_MOVE) {
       prnt("-> %s moves...", &pname[0]);
     }
 

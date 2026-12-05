@@ -12,7 +12,7 @@ void trigtrol(int pc)
   int j, l, flag, type, i, x1, y1, hold = 0, x, y;
   uint8_t trapvec;
   uint8_t *c = curmon[pc];
-  curmon_t *new_c = &new_curmon[pc];
+  curmon2_t *new_c = &new_curmon2[pc];
   uint8_t *t, *inv;
 
   check_curmon("trigtrol start");
@@ -26,8 +26,8 @@ void trigtrol(int pc)
   // Coordinates of the character
   // x = c[24];
   // y = c[25];
-  x = new_c->x;
-  y = new_c->y;
+  x = new_c->monster.x;
+  y = new_c->monster.y;
 
   for (i = 1; i < 25; i++) {
     if (triglist[i] == 0) {
@@ -55,7 +55,7 @@ void trigtrol(int pc)
           // Bit 0 set: trap is only set off if victim is on the same square
           case 1:
             // if (c[24] != x1 || c[25] != y1) {
-            if (new_c->x != x1 || new_c->y != y1) {
+            if (new_c->monster.x != x1 || new_c->monster.y != y1) {
               flag = 0;
             }
             break;
@@ -71,8 +71,9 @@ void trigtrol(int pc)
           case 4:
           case 8:
 
-            // Monsters don't set off traps
-            if (pc > 3) {
+            // Monsters don't set off these traps
+            // if (pc > 3) {
+            if (IS_MONSTER(pc)) {
               flag = 0;
               break;
             }
@@ -86,26 +87,33 @@ void trigtrol(int pc)
               }
             }
 
-            if (c[45] == t[4] || c[46] == t[4]) {
+            // if (c[45] == t[4] || c[46] == t[4]) {
+            if (new_c->player.good_hand == t[4] || new_c->player.other_hand == t[4]) {
+              // ...the player is holding the trapped object in hand
               hold = 1;
             }
             
             if ((j == 4 && hold == 0) || (j == 8 && hold == 1)) {
+              // For trap & 4, trap triggers if the object is held.
+              // For trap & 8, trap triggers if the object is NOT held.
               flag = 0;
             }
             break;
 
           // Bit 4 set:
           case 16:
-            if (c[15] != t[3]) {
+            // if (c[15] != t[3]) {
+            if (new_c->monster.command != t[3]) {
               flag = 0;
             }
             
-            if (t[2] != 0 && c[9] != t[2]) {
+            // if (t[2] != 0 && c[9] != t[2]) {
+            if (t[2] != 0 && new_c->monster.target_object != t[2]) {
               flag = 0;
             }
 
-            if (t[4] != 0 && c[8] != t[4]) {
+            // if (t[4] != 0 && c[8] != t[4]) {
+            if (t[4] != 0 && new_c->monster.target_inventory != t[4]) {
               flag = 0;
             }
 
