@@ -110,8 +110,8 @@ typedef struct {
   uint8_t other_hand;
   // 47
   uint8_t poisoned;
-  // 48
-  uint8_t unknown48;
+  // 48: flag indicating that the monster saw the player trespassing and called for the guards
+  uint8_t called_for_guards;
   // 49
   uint8_t gold_amount;
   // 50

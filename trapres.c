@@ -867,15 +867,19 @@ void trapres(int pc, int type, int x, int y)
     blowup(x, y);
     break;
 
-  case 32: /* the trespassing trap */
+  case TRAP_TRESPASSING: /* the trespassing trap */
     if (police || mode) {
       break;
     }
+
+    // Check for monsters in the current room
     j = 0;
     for (i = 4; i < 12; i++) {
       c = curmon[i];
       new_c = &new_curmon2[i];
-      if (c[0] == 1 && c[30] == crum) {
+
+      // if (c[0] == 1 && c[30] == crum) {
+      if (new_c->monster.in_use == 1 && new_c->monster.current_room == crum) {
         j = 1;
         break;
       }
@@ -885,8 +889,11 @@ void trapres(int pc, int type, int x, int y)
       break;
     }
 
-    if (!c[48]) {
-      prnt("-> The %s shrieks `Guards! Guards! A trespasser!'", name[c[3]], 
+    // if (!c[48]) {
+    if (!new_c->monster.unknown48) {
+      // prnt("-> The %s shrieks `Guards! Guards! A trespasser!'", name[c[3]], 
+      //   NULL, NULL, NULL, NULL, NULL);
+      prnt("-> The %s shrieks `Guards! Guards! A trespasser!'", name[new_c->monster.name_id], 
         NULL, NULL, NULL, NULL, NULL);
     }
 

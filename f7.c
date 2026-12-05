@@ -24,7 +24,7 @@ int take_drop_in(int pc)
 
   zline_t *z;
   char scratch[15],*w = (pc == 0 ? pname : name[c[3]]);
-  int object,k,l,self,bot=0,top1=3,type,ret=0;
+  int object, k, l, self, bot = 0, top1 = 3, type, ret = 0;
   int16_t x, y;
 
   if (outside) {
@@ -181,7 +181,7 @@ int take_drop_out(int pc)
 
   player_t *p = &players[pc];
 
-  uint8_t *t;
+  trap_t *t;
   room_object_t *z;
   char *w, *w1 = (pc == 0 ? pname : name[c[3]]);
 
@@ -317,17 +317,23 @@ int take_drop_out(int pc)
         break;
       }
       
-      if (invtrig[k] == c[8]) {
+      // if (invtrig[k] == c[8]) {
+      if (invtrig[k] == new_c->player.target_inventory) {
         for (l = 1; l < 14; l++) {
           // if (triglist[l] == c[8] ) {
           if (triglist[l] == new_c->player.target_inventory) {
-            t = trigval[triglist[l]];
-            if ((t[0] & 16) && t[3] == 7) {
+            t = &trigval[triglist[l]];
+
+            // if ((t[0] & 16) && t[3] == 7) {
+            if ((t->conditions & 16) && t->action == ACTION_TAKE_DROP) {
               // trapres(pc, t[5], c[24], c[25]);
-              trapres(pc, t[5], new_c->player.x, new_c->player.y);
+              trapres(pc, t->type, new_c->player.x, new_c->player.y);
             }
+
+            // Having been triggered, now remove the trap from the list.
             triglist[l] = 0;
             triglist[0]--;
+
             break;
           }
         }

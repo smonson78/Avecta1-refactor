@@ -7,6 +7,7 @@
 /* 41 and 80.  The next 80 msg slots belong to dungeon #1, etc.            */
 /***************************************************************************/
 
+// These are displayed when you first go into a room
 char *rummsg[] = {"",
                    /* #1 */
 "-> This is a dimly lit hallway.  The floor is rotting and swarming with \
@@ -196,6 +197,7 @@ are few.",
 "-> There is a strange quality to the darkness of this room, as if it is \
 cloaking something.","","","","","","","",""};
 
+// These appear to be displayed automatically right after rummsg[]
 char *msg[] = 
 {"the ",
                     /* #1 */
@@ -408,12 +410,12 @@ excited.",
 toward the door, slavering at the thought of an \
 in-between-meal snack.",
 
-"-> The skeleton is a cherished reminder of the ghouls' favorite meal, an ogre\
- named Bumblesnitch, who blundered into the room near dinnertime looking for a \
-good time, and, needless to say, didn't find one.",
+"-> The skeleton is a cherished reminder of the ghouls' favorite meal, an "
+  "ogre named Bumblesnitch, who blundered into the room near dinnertime "
+  "looking for a good time, and, needless to say, didn't find one.",
 
-"-> A group of hairy spiders descend from the ceiling. Spiders are always \
-unpleasant when they're hungry, and this group is just about starved.",
+"-> A group of hairy spiders descend from the ceiling. Spiders are always "
+  "unpleasant when they're hungry, and this group is just about starved.",
 
 "-> The statue of an impossibly vain-looking demon stares out above a plaque \
 warning `MELKTHROP SEES ALL!' It's probably true that he takes notes on it \

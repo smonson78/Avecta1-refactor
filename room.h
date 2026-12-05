@@ -10,19 +10,12 @@ typedef struct {
   uint8_t room_bg_colour;
 } room_background_t;
 
-// typedef struct {
-//   // 3 bytes
-//   uint8_t object_id;
-//   uint8_t object_xy;
-//   uint8_t room_id;
-// } room_unknown_t;
-
-
 typedef struct {
   // 0: Index into obj[] and bitmap[]
   uint8_t object_id;
   // 1: < 0 means "can't be dragged", 1 means "can be picked up". I don't think there are any other values
   int8_t movable;
+  // 2
   uint8_t trap;
   // 3: For doors: this is the room number
   uint8_t target;

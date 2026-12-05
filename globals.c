@@ -106,7 +106,7 @@ int mode = 0, dismax;
 // [2] = room
 int pursuit[3] = {0, 0, 0};
 
-uint8_t trigval[80][6];
+trap_t trigval[80];
 
 char invtrig[20];
 

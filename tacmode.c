@@ -85,7 +85,7 @@ int xmon(int room, int bit, int x, int y)
 /* room, -2 = hero has called an interrupt to play.                          */
 /*****************************************************************************/
 int tacmode() {
-  int flag, i, j = 0, k, n, p, timer = 0, x, y;
+  int flag, i, k, n, p, timer = 0, x, y;
   int actlist[13];
   uint8_t *c;
   // uint8_t *o;
@@ -138,7 +138,7 @@ int tacmode() {
             }
 
             // For each object in the room
-            for (j = 0; j < 14; j++) {
+            for (int j = 0; j < 14; j++) {
               
               object = &crumobj[j];
               if (object->object_id == 0 || flag > 0) {
@@ -334,6 +334,7 @@ int tacmode() {
 
       // If character is in use and in the current room, they will do the action that they planned to do now.
       //if (c[0] && c[30] == crum) {
+      int j = ACTION_RESULT_INCOMPLETE;
       if (new_c->in_use && new_c->current_room == crum) {
         debug_printf("...calling outverb %d\n", new_c->command);
         // j = (*outverb[c[15]])(n);
@@ -345,14 +346,21 @@ int tacmode() {
       // check_curmon("tacmode loop position 2.5");
 
       // Get a keyboard command from the keyboard and check if it's a space character
-      // n == might be Eirik
+      // n == 1 means it might be Eirik?
       // if ((n == 0 || (n == 1 && c[38])) && j == 0 && (p = Bconstat(2)) != 0) {
-      if ((IS_PLAYER(n) || (n == 1 && new_c->controlled)) && j == 0 && (p = Bconstat(2)) != 0) {
-        p = Bconin(2) & 0xff;
-        if (p == ' ') {
-          c[16] = 0;
-          new_c->time_until_next_move = 0;
-          j = 1;
+      if ((IS_PLAYER(n) || (IS_CHARACTER(n) && new_c->controlled)) && j == ACTION_RESULT_INCOMPLETE) {
+
+        // Check if a key has been pressed
+        p = Bconstat(2);
+        if (p != 0) {
+          // Read the keyboard and check if it was a space character
+          p = Bconin(2) & 0xff;
+          if (p == ' ') {
+            // If it's a space character, we immediately stop whatever command is in progress for this character/monster.
+            c[16] = 0;
+            new_c->time_until_next_move = 0;
+            j = ACTION_RESULT_COMPLETED;
+          }
         }
       }
 
@@ -377,7 +385,8 @@ int tacmode() {
         return ERR_FAILURE;
       }
 
-      if (j == -1 && n == 0) {
+      // if (j == -1 && n == 0) {
+      if (j == ACTION_RESULT_INTERRUPTED && IS_PLAYER(n)) {
         return ERR_FAILURE;
       }
 
@@ -396,7 +405,7 @@ int tacmode() {
           do {
             // check_curmon("tacmode c[16] do-loop");
             // l = 1;
-            exit_loop = 1;
+            exit_loop = ACTION_COMMAND_ACCEPTED;
 
             if (j == 1) {
               // Decide what to do on the next move
@@ -406,7 +415,7 @@ int tacmode() {
               
               if (k == 1 && !combat) {
                 // l = 0;
-                exit_loop = 0;
+                exit_loop = ACTION_COMMAND_CANCELLED;
                 continue;
               }
 
@@ -423,7 +432,7 @@ int tacmode() {
 
                     if (k == 0 || k == RESPONSE_STOP) {
                       // l = 0;
-                      exit_loop = 0;
+                      exit_loop = ACTION_COMMAND_CANCELLED;
                     }
 
                     if (k == RESPONSE_SAVE) {
@@ -436,18 +445,18 @@ int tacmode() {
                   } else {
                     // Abort
                     // l = 0;
-                    exit_loop = 0;
+                    exit_loop = ACTION_COMMAND_CANCELLED;
                   }
                 } else {
                   // Abort
                   // l = 0;
-                  exit_loop = 0;
+                  exit_loop = ACTION_COMMAND_CANCELLED;
                 }
               }
 
               // if (l == 1) {
               if (exit_loop == 1) {
-                debug_printf("...calling inverb %d\n", k - 1);
+                // debug_printf("...calling inverb %d\n", k - 1);
                 // l = (*inverb[k - 1])(n);
                 exit_loop = (*inverb[k - 1])(n);
 
@@ -458,7 +467,7 @@ int tacmode() {
 
               // Only f9 (exit_out) can cause this scenario
               if (exit_loop == -1) {
-                return -1;
+                return ACTION_COMMAND_ABORT;
               }
             }
           } while (!exit_loop);

@@ -199,8 +199,26 @@ extern room_data_t new_rumdata[80];
 
 extern room_zero_data_t room_zero;
 
+typedef struct {
+  // 0: the conditions under which the trap will be triggered. This is a bit field.
+  uint8_t conditions;
+  // 1: the location of the trap
+  uint8_t location;
+  // 2: the ID of the object that triggers the trap (or zero)
+  uint8_t object;
+  // 3: the action that triggers the trap
+  uint8_t action;
+  // 4: the ID of the object in the player's inventory that triggers the trap
+  uint8_t inventory_object;
+  // 5: this trap ID controls what the trap does
+  uint8_t type;
+} trap_t;
+
 extern uint8_t triglist[25];
 extern char invtrig[20];
+
+// Trap definitions
+extern trap_t trigval[80];
 
 extern room_object_t crumobj[19];
 extern uint8_t invnpc[4][20];
@@ -242,7 +260,6 @@ extern int winker, winktime, combat;
 extern int firebuff[130];
 extern char weight[41];
 extern char eats[];
-extern uint8_t trigval[80][6];
 
 // Magic
 extern char spelunit[];
@@ -398,6 +415,12 @@ enum action_t {
 #define SPRITE_SPIDER_REVERSED 149
 #define SPRITE_LEVETH_BED_REVERSED 158
 
+#define TRAP_TYPE_SAME_SQUARE (1 << 0)
+#define TRAP_TYPE_ADJACENT_SQUARE (1 << 1)
+#define TRAP_TYPE_OBJECT_HELD (1 << 2)
+#define TRAP_TYPE_OBJECT_NOT_HELD (1 << 3)
+#define TRAP_TYPE_COMMAND_ON_OBJECT (1 << 4)
+
 #define TRAP_NONE 0
 #define TRAP_LOCK_DOOR_BEHIND_PLAYER 1
 #define TRAP_ESCAPING_GHOSTS 2
@@ -409,9 +432,10 @@ enum action_t {
 #define TRAP_BLACK_KEY 20
 // This trap number is also assigned to the inert tapestry in the Duke's throne
 // room, but it doesn't do anything there.
-#define TRAP_ENTER_KILKANEY 23
-#define TRAP_REAL_LEVETH_MONOLOGUE 43
 #define TRAP_CHAOS_RIDDLE 22
+#define TRAP_ENTER_KILKANEY 23
+#define TRAP_TRESPASSING 32
+#define TRAP_REAL_LEVETH_MONOLOGUE 43
 
 enum {
   DUNGEON_NONE = 0,
@@ -431,6 +455,7 @@ enum {
 #define ROOM_VAMPIRE 15
 #define ROOM_PARK 18
 #define ROOM_THRONE_ROOM 19
+#define ROOM_OLD_ROGUE_HOUSE 23
 #define ROOM_ECTOPLASMIC_CONVERTER 16
 #define ROOM_LEVETH_BEDROOM 29
 #define ROOM_LEVETH_MONOLOGUE 30
@@ -453,13 +478,23 @@ enum {
 #define ERR_FAILURE 0
 #define ERR_EXIT -1
 
+// When a character takes their turn, the outverb() command is called, and returns a code
+// that tells the game that the command spans multiple turns (the "incomplete" status) and
+// isn't fully done yet.
 #define ACTION_RESULT_COMPLETED 1
 #define ACTION_RESULT_INCOMPLETE 0
 #define ACTION_RESULT_INTERRUPTED -1
 
+// When it's the player's turn, and the game waits for them to enter their next command,
+// the inverb() command returns one of these:
+#define ACTION_COMMAND_ACCEPTED 1
+#define ACTION_COMMAND_CANCELLED 0
+#define ACTION_COMMAND_ABORT -1
+
 #define IS_MONSTER(c) (c > 3)
 #define IS_CHARACTER(c) (c <= 3)
 #define IS_PLAYER(c) (c == 0)
+#define IS_EIRIK(c) (c == 1)
 
 // Creature's name needs "the" prefix e.g. "the orc"
 #define NEEDS_DEFINITE_ARTICLE(c) (c >= 4 && new_curmon2[c].monster.name_id != MONSTER_NAME_MELKTHROP)
