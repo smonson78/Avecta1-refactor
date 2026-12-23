@@ -110,8 +110,11 @@ typedef struct {
   uint8_t other_hand;
   // 47
   uint8_t poisoned;
-  // 48: flag indicating that the monster saw the player trespassing and called for the guards
-  uint8_t called_for_guards;
+  // 48: multi-use field
+  union {
+    // flag indicating playable character (Eirik) has picked up the broadsword
+    uint8_t has_picked_up_broadsword;
+  };
   // 49
   uint8_t gold_amount;
   // 50
@@ -243,8 +246,14 @@ typedef struct {
   uint8_t magic_mode_1;
   // 47
   uint8_t poisoned;
-  // 48: an exit (object ID) that a creature is heading for
-  uint8_t unknown48;
+  // 48: multi-use field
+  union {
+    // an exit (object ID) that a creature is heading for
+    uint8_t target_exit_object_id;
+    // flag indicating that the monster has called the guards already
+    uint8_t has_called_for_guards;
+    uint8_t unknown48;
+  };
   // 49
   uint8_t unknown49;
   // 50

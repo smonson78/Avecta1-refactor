@@ -166,12 +166,20 @@ typedef struct {
   // 37
   uint8_t fromout;
   // 38
-  uint8_t unknown38;
+  uint8_t bartender_state;
   // 39
-  uint8_t unknown39;
+  uint8_t bartender_has_sold_an_ale;
 } specbuf_t;
 
 extern specbuf_t specbuf;
+
+#define BARTENDER_ALE_NOT_SOLD 0
+#define BARTENDER_ALE_SOLD 1
+
+#define BARTENDER_STATE_START 0
+#define BARTENDER_STATE_OFFER_ALE 1
+#define BARTENDER_STATE_STORY 2
+#define BARTENDER_STATE_PASSIVE 3
 
 typedef struct {
   // 0: type of map square: 0=void, 1=bg style 2, 2=bg style 1
@@ -366,9 +374,13 @@ enum action_t {
 #define TARGET_OBJECT 2
 #define TARGET_PLAYER 3
 
+// Monster name IDs
 #define MONSTER_NAME_MELKTHROP 10
+
+// Monster IDs
 #define MONSTER_GHOST 11
 #define MONSTER_MELKTHROP 16
+#define MONSTER_BARTENDER 24
 
 #define INTELLIGENCE_FRIEND 4
 #define INTELLIGENCE_DEFAULT 7
@@ -435,6 +447,7 @@ enum action_t {
 #define TRAP_CHAOS_RIDDLE 22
 #define TRAP_ENTER_KILKANEY 23
 #define TRAP_TRESPASSING 32
+#define TRAP_ENTER_TAVERN 33
 #define TRAP_REAL_LEVETH_MONOLOGUE 43
 
 enum {
@@ -452,19 +465,20 @@ enum {
   ATTACK_MAGIC,
 };
 
+#define ROOM_NONE 0
+#define ROOM_KILKANEY_DUMP 13
 #define ROOM_VAMPIRE 15
 #define ROOM_PARK 18
 #define ROOM_THRONE_ROOM 19
 #define ROOM_OLD_ROGUE_HOUSE 23
+#define ROOM_LEVETH_CORRIDOR 25
 #define ROOM_ECTOPLASMIC_CONVERTER 16
 #define ROOM_LEVETH_BEDROOM 29
 #define ROOM_LEVETH_MONOLOGUE 30
 #define ROOM_REAL_LEVETH_MONOLOGUE 31
-//#define ROOM_LEVETH_CORRIDOR 25
 //#define ROOM_KILKANEY_EXIT_PASSAGE 1
 //#define ROOM_KILKANEY_S_THOROUGHFARE 2
 //#define ROOM_KILKANEY_NW_CORNER 7
-//#define ROOM_KILKANEY_DUMP 13
 //#define ROOM_KILKANEY_SW_CORNER 14
 //#define ROOM_KILKANEY_SE_CORNER 24
 //#define ROOM_OUTSIDE_KILKANEY_N 48

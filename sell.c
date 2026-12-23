@@ -345,14 +345,15 @@ int wander(int npc)
   curmon2_t *new_c = &new_curmon2[npc];
   room_object_t *o;
   int i, j, k, l;
-  int x = crumobj[new_c->monster.unknown48].x;
-  int y = crumobj[new_c->monster.unknown48].y;
+  int x = crumobj[new_c->monster.target_exit_object_id].x;
+  int y = crumobj[new_c->monster.target_exit_object_id].y;
 
   // This is the room number that a door leads to.
-  int ex = crumobj[c[48]].target;
+  // int ex = crumobj[c[48]].target;
+  int ex = crumobj[new_c->monster.target_exit_object_id].target;
 
   // if (c[48] != 0 && adjac(npc, x, y) && ex != 0 && ex != 8) {
-  if (new_c->monster.unknown48 != 0 && adjac(npc, x, y) && ex != 0 && ex != 8) {
+  if (new_c->monster.target_exit_object_id != 0 && adjac(npc, x, y) && ex != 0 && ex != 8) {
     c[15] = 9;
     c[16] = 4;
     c[10] = ex;
@@ -361,13 +362,13 @@ int wander(int npc)
     new_c->monster.command = ACTION_EXIT;
     new_c->monster.time_until_next_move = 4;
     new_c->monster.spell_cast = ex;
-    new_c->monster.target_object = new_c->monster.unknown48;
+    new_c->monster.target_object = new_c->monster.target_exit_object_id;
 
     return 1;
   }
 
   // if (c[48] == 0 || !los(npc,x,y) || ex == 8) {
-  if (new_c->monster.unknown48 == 0 || !los(npc, x, y) || ex == 8) {
+  if (new_c->monster.target_exit_object_id == 0 || !los(npc, x, y) || ex == 8) {
     l = 0;
 
     do {
@@ -380,8 +381,10 @@ int wander(int npc)
       o = &crumobj[k];
       j = o->target;
 
-      if (o->object_id == 0 || j == 0 || j == 15 || j == 16 || j == 13 || j == 8 
-          || j == 20 || j == 21 || j == 19 || j == 23 || j == 25 || j == 4
+      if (o->object_id == OBJECT_NONE || j == ROOM_NONE || j == ROOM_VAMPIRE || j == 16 
+          || j == ROOM_KILKANEY_DUMP || j == 8 
+          || j == 20 || j == 21 || j == ROOM_THRONE_ROOM || j == ROOM_OLD_ROGUE_HOUSE 
+          || j == ROOM_LEVETH_CORRIDOR || j == 4
           || j == 5 || o->hide == -2 || adjac(npc, o->x, o->y)) {
         continue;
       }
@@ -390,7 +393,7 @@ int wander(int npc)
       y = o->y;
 
       c[48] = k;
-      new_c->monster.unknown48 = k;
+      new_c->monster.target_exit_object_id = k;
 
       break;
 
@@ -398,7 +401,7 @@ int wander(int npc)
 
     if (l == 100 || !lom(npc, x, y)) { /* no exits that are not original exit */
       c[48] = 0;
-      new_c->monster.unknown48 = 0;
+      new_c->monster.target_exit_object_id = 0;
 
       i = 1 - rnd(3);
       j = 1 - rnd(3);
@@ -412,7 +415,7 @@ int wander(int npc)
       // Now move there (if possible)
       if (!move_in(npc)) {
         c[48] = 0;
-        new_c->monster.unknown48 = 0;
+        new_c->monster.target_exit_object_id = 0;
 
         pass(npc);
       }
@@ -430,7 +433,7 @@ int wander(int npc)
   // Try to move there
   if (!move_in(npc)) {
     c[48] = 0;
-    new_c->monster.unknown48 = 0;
+    new_c->monster.target_exit_object_id = 0;
     pass(npc);
   }
 

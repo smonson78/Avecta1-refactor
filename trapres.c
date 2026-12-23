@@ -558,13 +558,13 @@ void trapres(int pc, int type, int x, int y)
     // Now it must be an NPC - namely Eirik - who is picking up the sword
 
     // if (c[48] == 0) {
-    if (new_c->player.unknown48 == 0) {
+    if (new_c->player.has_picked_up_broadsword == 0) {
       prnt("-> Eirik smiles with pleasure, `Crom! Such a blade!' He spins it through the air "
         "with ease as his muscles ripple. `Melkthrop will learn the painful truth of steel "
         "from this weapon!', and he looks at %s with a grim grin.", pname);
       c[48] = 1;
       c[32] = OBJECT_BROADSWORD;
-      new_c->player.unknown48 = 1;
+      new_c->player.has_picked_up_broadsword = 1;
       new_c->player.poison_mode_1 = OBJECT_BROADSWORD;
     }
     break;
@@ -890,61 +890,72 @@ void trapres(int pc, int type, int x, int y)
     }
 
     // if (!c[48]) {
-    if (!new_c->monster.unknown48) {
+    if (!new_c->monster.has_called_for_guards) {
       // prnt("-> The %s shrieks `Guards! Guards! A trespasser!'", name[c[3]], 
       //   NULL, NULL, NULL, NULL, NULL);
       prnt("-> The %s shrieks `Guards! Guards! A trespasser!'", name[new_c->monster.name_id], 
         NULL, NULL, NULL, NULL, NULL);
     }
 
+    // One in five chance of the guards hearing it
     if (rnd(100) < 20) {
       police = 1;
     }
 
     c[48] = 1;
-    new_c->monster.unknown48 = 1;
+    new_c->monster.has_called_for_guards = 1;
     break;
 
-  case 33:
+  case TRAP_ENTER_TAVERN:
+    // Find out whether there is a bartender in the room
     for (j = 4; j < 12; j++) {
-      if (curmon[j][58] == 24 && curmon[j][0] == 1 && curmon[j][30] == crum) {
+      // if (curmon[j][58] == 24 && curmon[j][0] == 1 && curmon[j][30] == crum) {
+      if (new_curmon2[j].monster.monster_type == MONSTER_BARTENDER 
+        && new_curmon2[j].monster.in_use == 1 && new_curmon2[j].monster.current_room == crum) {
         break;
       }
     }
 
     if (j == 12) {
+      // No bartender
       break;
     }
 
-    if (specbuf.unknown39 == 1) {
+    // We only offer the player an ale once.
+    if (specbuf.bartender_has_sold_an_ale == BARTENDER_ALE_SOLD) {
       break;
     }
+    specbuf.bartender_has_sold_an_ale = BARTENDER_ALE_SOLD;
 
-    specbuf.unknown39 = 1;
+    // Player is wearing the orc mask when entering the tavern:
     if (player->sprite_id != SPRITE_PLAYER_NORMAL && !police) {
       prnt("-> The bartender shrieks `I'll not be servin' no bloody orc! Guards! Guards!'");
       police = 1;
       break;
     }
 
+    // Player is wanted by the police when entering the tavern:
     if (police) {
       prnt("-> The bartender growls `You're in a bit of a pickle now, mate.'");
       break;
     }
 
-    switch (specbuf.unknown38) {
-      case 0:
+    switch (specbuf.bartender_state) {
+      case BARTENDER_STATE_START:
         activate_monsters(25, 3, 6, 4);
         prnt("-> The bartender smiles and says ` 'ello, guv'nor! If I ain't "
           "mistaken yer name is %s. Me name is Red Jack. Yer room is ready! "
           "Up the stairs and at the far left.  Sleep well!'", s2);
-        specbuf.unknown38 = 1;
+        specbuf.bartender_state = 1;
         break;
 
-      case 1:
-        if (c[49] < 10) {
+      case BARTENDER_STATE_OFFER_ALE:
+        // if (c[49] < 10) {
+        if (new_c->player.gold_amount < 10) {
+          // Player is too poor to offer an ale to
           break;
         }
+
         prnt("-> The bartender smiles and says `Will yer be 'avin' a wee "
           "drap, then?' and he pushes a large glass of potent ale toward "
           "%s.", s2);
@@ -971,12 +982,14 @@ void trapres(int pc, int type, int x, int y)
         }
       
         if (j <= 1) {
+          // Player offers to pay 1 gold:
           if (j == 1) {
             c[49] -= 1;
             new_c->player.gold_amount--;
             prnt("-> The bartender sneers `Regular spendthrift, you are.'");
           }
 
+          // Player offers 0 or less gold:
           if (j <= 0) {
             prnt("-> The bartender roars `Like 'ell! You can just talk to the guards about "
               "all this! Guard! Guard!'", NULL, NULL, NULL, NULL, NULL, NULL);
@@ -985,13 +998,14 @@ void trapres(int pc, int type, int x, int y)
             break;
           }
 
-          specbuf.unknown38 = 3;
+          specbuf.bartender_state = BARTENDER_STATE_PASSIVE;
           break;
         }
 
         c[49] -= j;
         new_c->player.gold_amount -= j;
         
+        // Player offers 2-4 gold:
         if (j < 5 && j > 1) {
           prnt("-> The bartender accepts the money and puts it away, a slight look of "
             "disappointment on his face.", NULL, NULL, NULL, NULL, NULL, NULL);
@@ -1000,10 +1014,10 @@ void trapres(int pc, int type, int x, int y)
 
         prnt("-> The bartender is greatly pleased with %s's generosity!",
             s2, NULL, NULL, NULL, NULL, NULL);
-        specbuf.unknown38 = 2;
+        specbuf.bartender_state = BARTENDER_STATE_STORY;
         break;
 
-    case 2:
+    case BARTENDER_STATE_STORY:
       prnt("-> The bartender leans toward %s in a conspiratorial manner, "
         "saying `By the way, there was a funny-lookin' fella in here "
         "askin' for ye. I believe 'e said 'is name was Leveth, or some "
@@ -1019,10 +1033,10 @@ void trapres(int pc, int type, int x, int y)
         "I don't want to lose a fine customer such as yerself! Top o' the "
         "day!'");
 
-      specbuf.unknown38 = 3;
+      specbuf.bartender_state = BARTENDER_STATE_PASSIVE;
       break;
 
-    case 3:
+    case BARTENDER_STATE_PASSIVE:
       prnt("-> The bartender smiles and says `Top o' the day, guv'nor!'");
 
       if (rnd(100) < 5) {
@@ -1034,7 +1048,8 @@ void trapres(int pc, int type, int x, int y)
     break;
 
   case 34:
-    specbuf.unknown39 = 0;
+    // Probably when exiting the tavern
+    specbuf.bartender_has_sold_an_ale = BARTENDER_ALE_NOT_SOLD;
     break;
 
   case 35:
