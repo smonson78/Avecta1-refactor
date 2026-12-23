@@ -275,7 +275,7 @@ typedef struct {
   // 58
   uint8_t monster_type;
   // 59
-  uint8_t unknown59;
+  uint8_t dungeon;
 
 } curmon_t;
 

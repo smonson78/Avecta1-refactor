@@ -133,16 +133,16 @@ void trapres(int pc, int type, int x, int y)
     prnt("-> %s enters the crumbling monastery!", s2);
     c[30] = 127;
     c[59] = 1;
-    new_c->monster.current_room = 127;
-    new_c->monster.unknown59 = 1;
+    new_c->monster.current_room = ROOM_DUNGEON_SWITCH;
+    new_c->monster.dungeon = DUNGEON_MONASTERY;
     break;
 
   case TRAP_ENTER_KILKANEY: /* go into kilkaney */
     prnt("-> %s enters the ancient walled city of Kilkaney!", s2);
     c[30] = 127;
     c[59] = 2;
-    new_c->monster.current_room = 127;
-    new_c->monster.unknown59 = 2;
+    new_c->monster.current_room = ROOM_DUNGEON_SWITCH;
+    new_c->monster.dungeon = DUNGEON_KILKANEY;
     break;
 
   case TRAP_TAKE_BONE_KEY: /* took the bone key */
@@ -1052,12 +1052,12 @@ void trapres(int pc, int type, int x, int y)
     specbuf.bartender_has_sold_an_ale = BARTENDER_ALE_NOT_SOLD;
     break;
 
-  case 35:
+  case TRAP_ENTER_CAVE:
     prnt("-> %s enters the foul-smelling cavern!", pname);
     c[30] = 127;
     c[59] = 3;
-    new_c->monster.current_room = 127;
-    new_c->monster.unknown59 = 3;
+    new_c->monster.current_room = ROOM_DUNGEON_SWITCH;
+    new_c->monster.dungeon = DUNGEON_CAVE;
     break;
 
   case 36: /* The evil key into Melkthrop's lair */
@@ -1123,7 +1123,7 @@ void trapres(int pc, int type, int x, int y)
 
   case 38: /* reset sleep by leaving Kilkaney */
     // if (c[30] != 127) {
-    if (new_c->monster.current_room != ROOM_UNKNOWN1) {
+    if (new_c->monster.current_room != ROOM_DUNGEON_SWITCH) {
       break;
     }
     specbuf.already_slept = 0;

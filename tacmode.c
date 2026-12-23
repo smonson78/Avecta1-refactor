@@ -55,7 +55,9 @@ int xmon(int room, int bit, int x, int y)
   int i;
   for (i = 0; i < 79; i++) {
     m = &monbuf[i];
-    if (m->unknown0 == bit && m->unknown1 == room && m->unknown3 % 16 == x && m->unknown3 / 16 == y) {
+    // if (m->sprite_id == bit && m->room_number == room && m->unknown3 % 16 == x && m->unknown3 / 16 == y) {
+    if (m->sprite_id == bit && m->room_number == room 
+      && DECODE_X_POSITION(m->position_xy) == x && DECODE_Y_POSITION(m->position_xy) == y) {
       break;
     }
   }
@@ -69,10 +71,10 @@ int xmon(int room, int bit, int x, int y)
   // for (j = i; j < i + 4 ; j++) {
   //   monbuf[j] = 0;
   // }
-  m->unknown0 = 0;
-  m->unknown1 = 0;
-  m->unknown2 = 0;
-  m->unknown3 = 0;
+  m->sprite_id = 0;
+  m->room_number = 0;
+  m->damage = 0;
+  m->position_xy = 0;
   
   return ERR_SUCCESS;
 }

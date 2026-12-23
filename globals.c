@@ -35,7 +35,11 @@ int16_t vxy[4] = {255, 0, 255, 199};
 
 MFDB psrc, pdes;
 char *savname[] = {"OUTSIDE.DAT", "DEMON.DAT", "TROND.DAT", "CAVE.DAT", "DDEMON.DAT", "DTROND.DAT", "DCAVE.DAT"};
-int fromout = 0, new = 0, lev = 0;
+int fromout = 0;
+// Flag indicating that the game is already going. Kind of the logical opposite of its name.
+// new starts on 0, but becomes 1 when Leveth gives you the opening speech.
+int new = 0;
+int lev = 0;
 int monster = 0, hold = 0;
 
 // "Police" is a flag that is 0 when the police are not after you, but if set to 1 then you are 

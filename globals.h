@@ -111,10 +111,10 @@ extern int16_t contrl[12], intin[128], intout[128], ptsin[128], ptsout[128];
 extern int16_t work_in[11], work_out[57];
 
 typedef struct {
-  int8_t unknown0;
-  int8_t unknown1;
-  int8_t unknown2;
-  int8_t unknown3;
+  int8_t sprite_id;
+  int8_t room_number;
+  int8_t damage;
+  int8_t position_xy;
 } monbuf_t;
 
 // buffers probably
@@ -448,6 +448,7 @@ enum action_t {
 #define TRAP_ENTER_KILKANEY 23
 #define TRAP_TRESPASSING 32
 #define TRAP_ENTER_TAVERN 33
+#define TRAP_ENTER_CAVE 35
 #define TRAP_REAL_LEVETH_MONOLOGUE 43
 
 enum {
@@ -485,7 +486,7 @@ enum {
 //#define ROOM_OUTSIDE_KILKANEY W 52
 //#define ROOM_OUTSIDE_KILKANEY 53
 //#define ROOM_OUTSIDE_KILKANEY_E 54
-#define ROOM_UNKNOWN1 127 // Something to do with leaving Kilkaney
+#define ROOM_DUNGEON_SWITCH 127 // Set to this value when entering a new dungeon
 
 // Function return values - around the wrong way by modern standards
 #define ERR_SUCCESS 1
@@ -509,6 +510,10 @@ enum {
 #define IS_CHARACTER(c) (c <= 3)
 #define IS_PLAYER(c) (c == 0)
 #define IS_EIRIK(c) (c == 1)
+
+#define ENCODE_XY_POSITION(x, y) (((y) * 16) + (x))
+#define DECODE_X_POSITION(xy) ((xy) % 16)
+#define DECODE_Y_POSITION(xy) ((xy) / 16)
 
 // Creature's name needs "the" prefix e.g. "the orc"
 #define NEEDS_DEFINITE_ARTICLE(c) (c >= 4 && new_curmon2[c].monster.name_id != MONSTER_NAME_MELKTHROP)

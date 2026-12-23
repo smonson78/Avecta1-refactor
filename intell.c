@@ -428,7 +428,7 @@ int setmove(int npc, int flag)
           new_c->dest_x = new_c->x + x;
           new_c->dest_y = new_c->y + y;          
 
-          // if (zline[c[26]][c[27]].unknown0 != 1) {
+          // if (zline[c[26]][c[27]].type != 1) {
           if (zline[new_c->dest_x][new_c->dest_y].type != MAP_SQUARE_TYPE_1) {
             // A little random movement!
             int rand_x = rnd(3);
@@ -501,7 +501,7 @@ int setmove(int npc, int flag)
           x = c[24] + (i * l);
           y = c[25] + (j * m);
           z = &zline[x][y];
-          // if (z->unknown0 == 1 && z->unknown6 == 0 && z->monster == 0 && 
+          // if (z->type == 1 && z->unknown6 == 0 && z->monster == 0 && 
             // (x != c[24] || y != c[25])) {
           if (z->type == MAP_SQUARE_TYPE_1 && z->unknown6 == 0 && z->monster == 0 && 
             (x != new_c->x || y != new_c->y)) {

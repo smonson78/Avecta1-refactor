@@ -344,7 +344,8 @@ void congratulate() {
 }
 
 
-// Load data for a NEW game as opposed to from a save game
+// Load data for a NEW game as opposed to from a save game.
+// This also runs (with new=1) when switching dungeons, and from ruminit().
 int loadnew() {
   // The player
   uint8_t *c = curmon[0];
@@ -354,6 +355,8 @@ int loadnew() {
   int fhandle, i, old, d1 = 0, d2 = 0, d3 = 0, flag = 0;
 
   old = dungeon;
+
+  // This codepath is for when the game is first starting up.
   if (new == 0) {
     if (specbuf.dirty_dungeon[DUNGEON_MONASTERY]) {
       flag = 1;
@@ -378,7 +381,7 @@ int loadnew() {
     // for (i = 1; i < 320; i += 4) {
     for (i = 0; i < 79; i++) {
       // if (old == 2 && !flag && lev > 0 && monbuf[i] == 112) {
-      if (old == 2 && !flag && lev > 0 && monbuf[i].unknown0 == 112) {
+      if (old == 2 && !flag && lev > 0 && monbuf[i].sprite_id == SPRITE_LEVETH_BED) {
         continue;
       }
 
@@ -386,8 +389,8 @@ int loadnew() {
       // for (j = 0; j < 4; j++) {
       //   monbuf[i + (j++)] = 0;
       // }
-      monbuf[i].unknown0 = 0;
-      monbuf[i].unknown2 = 0;
+      monbuf[i].sprite_id = 0;
+      monbuf[i].damage = 0;
     }
 
     // Clear "dirty" flags on the three dungeons
@@ -558,14 +561,15 @@ int loadnew() {
   }
 
   if (flag) {
-    // Not sure what this comment means yet.
+    // Not sure what this comment means yet. Puts you back at the start of the game again.
     /* got killed outside of Kilkaney */
     // monbuf[1] = 112;
     // monbuf[2] = 30;
     // monbuf[4] = 38;
-    monbuf[0].unknown0 = 112;
-    monbuf[0].unknown1 = 30;
-    monbuf[0].unknown3 = 38;
+    monbuf[0].sprite_id = SPRITE_LEVETH_BED;
+    monbuf[0].room_number = ROOM_LEVETH_MONOLOGUE;
+    // monbuf[0].position_xy = 38;
+    monbuf[0].position_xy = ENCODE_XY_POSITION(6, 2);
   }
 
   Fclose(fhandle);
@@ -596,7 +600,8 @@ int loadnew() {
     player->x = 6;
     player->y = 3;
 
-    lev = specbuf.lev = 1;
+    lev = 1;
+    specbuf.lev = 1;
   }
 
   // Just the player characters (but not the player)

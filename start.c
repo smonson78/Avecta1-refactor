@@ -45,6 +45,7 @@ int main()
    i = title();
    check_curmon("after title screen");
 
+   // If "new game" was chosen at the menu, "new" will be 0.
    new = i == 1 ? 0 : 1;
    specbuf.new = new;
 
@@ -84,7 +85,6 @@ int main()
       while (i == 0 && j > 0) {
          debug_printf("> in main, the while loop with tacmode in it\n");
          // does this once before Leveth speaks, then again after changing rooms before he speaks the second time.
-         // Cconin();
          i = switchrum();
 
          if (i > 0) {
@@ -151,7 +151,8 @@ int main()
             } else {
                police = 0;
 
-               if (c[46] == OBJECT_TORCH) {
+               // if (c[46] == OBJECT_TORCH) {
+               if (player->other_hand == OBJECT_TORCH) {
                   c[46] = 0;
                   player->other_hand = 0;
                }

@@ -91,7 +91,7 @@ int give_out(int pc)
         k++;
         i = 2 - rnd(5);
         j = 2 - rnd(5);
-      // } while (k < 20 && (zline[x + i][y + j].visible != 0 || zline[x + i][y + j].unknown0 != 1));
+      // } while (k < 20 && (zline[x + i][y + j].visible != 0 || zline[x + i][y + j].type != 1));
       } while (k < 20 && (zline[x + i][y + j].visible_object != 0 || zline[x + i][y + j].type != MAP_SQUARE_TYPE_1));
     }
     

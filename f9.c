@@ -48,7 +48,7 @@ int exit_in(int pc)
       // -1, 0, 1
       for (j = -1; j < 2; j++) {
        
-        // if (zline[x + i][y + j].unknown0 == 2 && i * j == 0 && (i != 0 || j != 0)) { 
+        // if (zline[x + i][y + j].type == 2 && i * j == 0 && (i != 0 || j != 0)) { 
         if (zline[x + i][y + j].type == MAP_SQUARE_TYPE_2 && i * j == 0 && (i != 0 || j != 0)) { 
           if (i == -1) {
             c[24] = 5;

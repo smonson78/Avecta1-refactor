@@ -80,11 +80,15 @@ int switchrum() {
 
   check_curmon("switchrum after object loop");
 
-  if (player->current_room == 127) {
+  // if (player->current_room == 127) {
+  if (player->current_room == ROOM_DUNGEON_SWITCH) {
+    // Player has just entered from the world map. Ensure that police pursuit status is turned off.
     stormon();
     pursuit[0] = 0;
     pursuit[1] = 0;
     pursuit[2] = 0;
+
+    // Then return 2 to trigger further behaviour
     return 2;
   }
 
@@ -290,7 +294,7 @@ void stormon()
     // while (r[j] != 0 && j < 320) {
     //   j += 4;
     // }
-    while (monbuf[j].unknown0 != 0 && j < 79) {
+    while (monbuf[j].sprite_id != 0 && j < 79) {
       j++;
     }
 
@@ -308,10 +312,10 @@ void stormon()
     // *(r+j+1) = crum;
     // *(r+j+2) = c[1];
     // *(r+j+3) = 16*( c[25] ) + c[24];
-    monbuf[j].unknown0 = new_c->sprite_id;
-    monbuf[j].unknown1 = crum;
-    monbuf[j].unknown2 = new_c->damage;
-    monbuf[j].unknown3 = (16 * new_c->y) + new_c->x;
+    monbuf[j].sprite_id = new_c->sprite_id;
+    monbuf[j].room_number = crum;
+    monbuf[j].damage = new_c->damage;
+    monbuf[j].position_xy = ENCODE_XY_POSITION(new_c->x, new_c->y);
   }
 }
 
@@ -327,10 +331,10 @@ int getmon(int room)
   // for (i = 1; i < 320; i += 4) {
   for (i = 0; i < 79; i++) {
     // if (r[i + 1] == room) {
-    if (monbuf[i].unknown1 == room) {
+    if (monbuf[i].room_number == room) {
       for (j = 1; j < 26; j++) {
         // if (permon[j].sprite_id == r[i]) {
-        if (permon[j].sprite_id == monbuf[i].unknown0) {
+        if (permon[j].sprite_id == monbuf[i].sprite_id) {
           break;
         }
       }
@@ -343,8 +347,8 @@ int getmon(int room)
       p = &permon[type];
       // x = r[i + 3] % 16;
       // y = r[i + 3] / 16;
-      x = monbuf[i].unknown3 % 16;
-      y = monbuf[i].unknown3 / 16;
+      x = DECODE_X_POSITION(monbuf[i].position_xy);
+      y = DECODE_Y_POSITION(monbuf[i].position_xy);
 
       // if (zline[x][y].monster != 0 || (x == curmon[0][24] && y == curmon[0][25])) {
       if (zline[x][y].monster != 0 || (x == player->x && y == player->y)) {
@@ -436,7 +440,7 @@ int getmon(int room)
           c[30] = room;
           c[39] = j + 4;
           // c[1] = r[i + 2];
-          c[1] = monbuf[i].unknown2;
+          c[1] = monbuf[i].damage;
           c[15] = 8;
           c[16] = 1;
 
@@ -444,7 +448,7 @@ int getmon(int room)
           mon->y = y;
           mon->current_room = room;
           mon->attack_target = j + 4; // monster index in array? what's the good of that
-          mon->damage = monbuf[i].unknown2;
+          mon->damage = monbuf[i].damage;
           mon->command = ACTION_WAIT;
           mon->time_until_next_move = 1;
 
@@ -452,7 +456,7 @@ int getmon(int room)
           count++;
 
           // if (r[i] == 110) {
-          if (monbuf[i].unknown0 == SPRITE_DISCO_QUEEN) {
+          if (monbuf[i].sprite_id == SPRITE_DISCO_QUEEN) {
             // Pedestrian sprites
             int mod = rnd(3);
             c[4] = 116 + mod; 
@@ -468,10 +472,10 @@ int getmon(int room)
 
           // Clear out the monbuf[] entry
           // r[i] = *(r+i+1) = *(r+i+2) = *(r+i+3) = 0;
-          monbuf[i].unknown0 = 0;
-          monbuf[i].unknown1 = 0;
-          monbuf[i].unknown2 = 0;
-          monbuf[i].unknown3 = 0;
+          monbuf[i].sprite_id = 0;
+          monbuf[i].room_number = 0;
+          monbuf[i].damage = 0;
+          monbuf[i].position_xy = 0;
 
           break;
         }
