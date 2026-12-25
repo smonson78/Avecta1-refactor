@@ -53,7 +53,8 @@ int xmon(int room, int bit, int x, int y)
   // Search for the monbuf indicated by bit (sprite), x, and y in monbuf
   monbuf_t *m;
   int i;
-  for (i = 0; i < 79; i++) {
+  // for (i = 0; i < 79; i++) {
+  for (i = 0; i < sizeof(monbuf) / sizeof(monbuf_t); i++) {
     m = &monbuf[i];
     // if (m->sprite_id == bit && m->room_number == room && m->unknown3 % 16 == x && m->unknown3 / 16 == y) {
     if (m->sprite_id == bit && m->room_number == room 
@@ -62,7 +63,8 @@ int xmon(int room, int bit, int x, int y)
     }
   }
 
-  if (i >= 79) {
+  // if (i >= 79) {
+  if (i >= sizeof(monbuf) / sizeof(monbuf_t)) {
     // Didn't find it!
     return ERR_FAILURE;
   }

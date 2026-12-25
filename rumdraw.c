@@ -10,21 +10,18 @@
 
 #include "tos_compat.h"
 
-// Transfer data from bit to stor
-// bit[] is in bitplanes (4 bitplane words for a group of 16 pixels)
-// stor is all the words for first bitplane, then second bitplane, etc
+// Transfer data for one sprite (16x16 pixels) from bit to stor
+// - bit[] is standard Atari bitplane format, i.e. one scanline of pixels
+//   for each of the four bitplanes, then move on to the next line.
+// - stor[] is in the GEM format for udpat(), which is 16 consecutive lines 
+//   for bitplane 0, then 16 for bitplane 1, etc.
 void trans(sprite_t *bit, int16_t *stor)
 {
-  int i, j;
-  // 0..3
-  for (i = 0; i < 4; i++) {
-    // 0..15
-    for (j = 0; j < 16; j++) {
-      // original: *(stor+j+16*i) = *(bit+4*j+i);
-      // *(stor + j + (16 * i)) = *(bit + (4 * j) + i);
-      stor[j + (16 * i)] = bit->data[(4 * j) + i];
-      // stor[] gets filled with 64 continuous words (one sprite)
-      // but bit[] gets read in bitplane format
+  // 4 bitplanes
+  for (int bitplane = 0; bitplane < 4; bitplane++) {
+    // 16 lines
+    for (int line = 0; line < 16; line++) {
+      stor[line + (16 * bitplane)] = bit->data[(4 * line) + bitplane];
     }
   }
 }
@@ -52,12 +49,14 @@ void setfill(int k)
     vsf_interior(handle, pattern);
     vsf_style(handle, style);
   } else {
+    int16_t crudbuf[64];
+
     trans(&fillpic[style], crudbuf);
     
     // Install 4 bitplanes from crudbuf to the AES pattern buffer
     vsf_udpat(handle, crudbuf, 4);
 
-    // User-defined style = 4!
+    // User-defined style = 4
     vsf_interior(handle, 4);
   }
 }

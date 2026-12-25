@@ -207,7 +207,6 @@ char weight[41] = {
 // Low damage, medium damage, heavy damage, dead, poisoned, charmed
 char *mod[] = {"0", "L", "M", "H", "X", "P", "C"};
 
-int16_t crudbuf[65];
 char *stuff[] = {
   "",
   "                    "

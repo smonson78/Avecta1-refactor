@@ -122,7 +122,6 @@ extern monbuf_t monbuf[79];
 extern char monbuf_0, monbuf_317, monbuf_318, monbuf_319;
 
 extern char junk[20];
-extern int16_t crudbuf[65];
 extern uint8_t putbuf[320];
 
 typedef struct {
