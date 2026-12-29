@@ -156,7 +156,7 @@ typedef struct {
   // 6
   uint8_t action_dest_y;
   // 7: target of voice, attack. For sellers - this is used differently: 1=angry, 0=sold you something
-  uint8_t target2;
+  uint8_t target;
   // 8
   // During attack_out(), this is what was held in your good hand
   // During cast_in, and others that don't use it, this is set to 0
@@ -229,6 +229,8 @@ typedef struct {
   uint8_t controlled;
   // 39: Target of an attack - for monsters. It's [7] for playable characters.
   // Sometimes this is just the monster's own ID. Maybe it's a generic target of whatever they're doing.
+  // This might be more of a persistent idea of "who the target is" while target (7) is the victim of the 
+  // current attack action.
   uint8_t attack_target;
   // 40
   uint8_t combat_stance;
@@ -237,13 +239,28 @@ typedef struct {
   // 42
   uint8_t attack_chance_standard; // Standard
   // 43
-  uint8_t attack_chance_defensive; // Defensive
+  union {
+    // 43
+    uint8_t vorpal;
+    // 43
+    uint8_t attack_chance_defensive; // Defensive
+  };
   // 44
   uint8_t bane;
   // 45
-  uint8_t poison_mode_2; // this one is specifically described as poison mode in comments
-  // 46: Ghosts have this stat set to non-zero
-  uint8_t magic_mode_1;
+  union {
+    // 45 - for players, object in good hand
+    uint8_t good_hand;
+    // 45 - for monsters, poison mode 2
+    uint8_t poison_mode_2; // this one is specifically described as poison mode in comments
+  };
+  // 46
+  union {
+    // 46 - for players, object in non-dominant hand
+    uint8_t other_hand;    
+    // 46: Ghosts have this stat set to non-zero
+    uint8_t magic_mode_1;
+  };
   // 47
   uint8_t poisoned;
   // 48: multi-use field
@@ -279,18 +296,21 @@ typedef struct {
 
 } curmon_t;
 
+// Don't use this one anymore.
 typedef union {
   player_t player;
   curmon_t monster;
 } curmon2_t;
 
-// Don't use this:
+// Do use this!
 extern curmon_t new_curmon[12];
 
-// Use these:
+// Also use these:
 extern player_t *player;
 extern player_t *players;
 extern curmon_t *monsters;
+
+// But not this one
 extern curmon2_t *new_curmon2;
 
 

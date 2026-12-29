@@ -48,17 +48,9 @@ int move_in(int pc)
   new_c->move_to_x = x;
   new_c->move_to_y = y;
   
-  if (pc < 4) {
-    player_t *p = &players[pc];
-    p->target = 0;
-    p->target_inventory = 0;
-    p->target_object = 0;
-  } else {
-    // Maybe this is limited to characters only
-    new_c->target2 = 0;
-    new_c->target_inventory = 0;
-    new_c->target_object = 0;
-  }
+  new_c->target = 0;
+  new_c->target_inventory = 0;
+  new_c->target_object = 0;
 
   check_curmon("i4");
   debug_printf("< i4()\n");

@@ -144,7 +144,7 @@ int sell(int npc)
   passed on by the local residents.");
       selllist[i].attitude = -1;
       c[7] = 1;
-      ch->monster.target2 = 1;
+      ch->monster.target = 1;
 
       police = 1;
       return 1;
@@ -294,7 +294,7 @@ int sell(int npc)
       ch->monster.command = ACTION_WAIT;
       ch->monster.time_until_next_move = 100;
       ch->player.action_dest_y = 0;
-      ch->monster.target2 = 0;
+      ch->monster.target = 0;
       ch->player.target_inventory = 0;
       ch->player.target_object = 0;
       ch->monster.spell_cast = 0;

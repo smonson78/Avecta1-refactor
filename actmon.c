@@ -268,7 +268,7 @@ int activate_monsters(int type, int nm, int x, int y)
     new_c->sprite_id = p->sprite_id;
     new_c->action_dest_x = p->action_dest_x;
     new_c->action_dest_y = p->action_dest_y;
-    new_c->target2 = p->unknown7;
+    new_c->target = p->unknown7;
     new_c->target_inventory = p->unknown8;
     new_c->target_object = p->target_object;
     new_c->spell_cast = p->unknown10;

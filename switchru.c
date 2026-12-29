@@ -397,7 +397,7 @@ int getmon(int room)
           mon->sprite_id = p->sprite_id;
           mon->action_dest_x = p->action_dest_x;
           mon->action_dest_y = p->action_dest_y;
-          mon->target2 = p->unknown7;
+          mon->target = p->unknown7;
           mon->target_inventory = p->unknown8;
           mon->target_object = p->target_object;
           mon->spell_cast = p->unknown10;

@@ -757,7 +757,7 @@ void trapres(int pc, int type, int x, int y)
     fromout = 2;
     c[4] = c[7];
     // Seems wrong?
-    new_c->monster.sprite_id = new_c->monster.target2;
+    new_c->monster.sprite_id = new_c->monster.target;
     break;
 
   case 26: /* open up the doorway to leverneckel's room */
