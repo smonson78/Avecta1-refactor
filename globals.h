@@ -41,7 +41,7 @@ extern weapon_t weapon[];
 extern int8_t wepmatx[4][4];
 extern char spelinfo[24][3];
 
-extern int16_t lxy[4];
+// extern int16_t lxy[4];
 extern int16_t vxy[4];
 
 extern uint8_t curmon[12][60];

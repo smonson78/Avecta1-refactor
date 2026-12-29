@@ -232,9 +232,11 @@ void prnt(char *s1, ...) {
       12, 0, 244, 0
    };
 
-   vsf_interior(handle, 1);
-   vsf_color(handle, 0);
-   v_bar(handle, lxy);
+   // Separation between the scroll and display area. Unnecessary and distracting.
+   // vsf_interior(handle, 1);
+   // vsf_color(handle, 0);
+   // v_bar(handle, lxy);
+
    vsf_interior(handle, 1);
    vsf_color(handle, 1);
 
@@ -300,11 +302,11 @@ void prnt(char *s1, ...) {
          //vs_curaddress(handle, 17, 2);
          //printf("                              ");
 
+         // A bar between the game area and the scroll. This is not needed and causes flickering.
          // Interior fill style: solid
-         vsf_interior(handle, 1);
-         vsf_color(handle, 0);
-         // A line right under the commands box
-         v_bar(handle, lxy);
+         // vsf_interior(handle, 1);
+         // vsf_color(handle, 0);
+         // v_bar(handle, lxy);
 
          // It's still 1 from before... so don't need this
          //vsf_interior(handle, 1);
@@ -316,20 +318,20 @@ void prnt(char *s1, ...) {
             // The source rectangle is from X=12 to X=244, with the following Y-coords:
             // pxy[1] = 136 - 2 * m;
             // pxy[3] = 199 - 2 * m;
-            pxy[1] = 136 - 6;
-            pxy[3] = 199;
+            pxy[1] = 130;
+            pxy[3] = 130 + 69;
 
             // And the dest, 2 pixels higher. Indicating that we'll move up 2 pixels with each loop
             // for a total of 8.
             // pxy[5] = 134 - 2 * m;
             // pxy[7] = 197 - 2 * m;
-            pxy[5] = 134 - 6;
-            pxy[7] = 197;
+            pxy[5] = 128;
+            pxy[7] = 128 + 69;
 
             // 3=S-ONLY mode which means replace destination with source
             vro_cpyfm(handle, 3, pxy, &psrc, &pdes);
 
-            // And then draw the bottom edge back in, blank.
+            // And then draw the bottom edge back in, blank (white).
 
             // bxy[1] = 198 - 2 * m;
             // bxy[3] = 199 - 2 * m;

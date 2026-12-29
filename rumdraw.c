@@ -380,12 +380,19 @@ void rumdraw(char *pan)
       }
   }
 
+  // Erase the final line of the play area grid - to give a little separation between the play area and the scroll.
+  int16_t spacer[4] = {0, 127, 255, 127};
+  vsf_interior(handle, 1);
+  vsf_style(handle, 0);
+  vsf_color(handle, 0);
+  v_bar(handle, spacer);
+
   // Not sure what the point of this here is.
-  vsf_interior(handle, 1); // Solid
-  vsf_style(handle, 0);    // Blank (probably colour 1)
-  vsf_color(handle, 0);    // Black colour - not really used?
+  // vsf_interior(handle, 1); // Solid
+  // vsf_style(handle, 0);    // Blank (probably colour 1)
+  // vsf_color(handle, 0);    // Black colour - not really used?
   v_bar(handle, vxy);   // (255, 0) to (255, 199) - a vertical line between the play area and the menu
-  v_bar(handle, lxy);   // (0, 127) to (244, 128) - a horizontal line 2 pixels high probably above the text area
+  //v_bar(handle, lxy);   // (0, 127) to (244, 128) - a horizontal line 2 pixels high above the text area
 
   // Draw room objects, and set up zline array
   // 1..13

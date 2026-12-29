@@ -28,7 +28,9 @@ int16_t newpal[16] = {
 int16_t oldpal[16];
 
 // Rectangles used for drawing UI elements
-int16_t lxy[4] = {0, 127, 319-75, 128};
+// 2-pixel tall bar above the scroll
+// int16_t lxy[4] = {0, 127, 319-75, 128};
+// Rectangle covering the monster info panel at the bottom right
 int16_t vxy[4] = {255, 0, 255, 199};
 
 MFDB psrc, pdes;
