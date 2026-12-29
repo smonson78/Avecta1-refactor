@@ -53,6 +53,5 @@ void texwin()
   vsf_style(handle, 0);
   vsf_color(handle, 1);  
   v_bar(handle, paper);
-  Bconin(2);
 }
 
