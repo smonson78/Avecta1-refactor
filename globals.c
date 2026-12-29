@@ -18,7 +18,7 @@
 // Screen VDI handle
 int16_t handle;
 
-// This is the 16-colour ST palette
+// This is the 16-colour ST palette used by the game
 int16_t newpal[16] = {
   0x000, 0x700, 0x007, 0x520, 0x560, 0x050, 0x741, 0x444,
   0x770, 0x077, 0x641, 0x000, 0x707, 0x765, 0x505, 0x777
@@ -28,8 +28,6 @@ int16_t newpal[16] = {
 int16_t oldpal[16];
 
 // Rectangles used for drawing UI elements
-int16_t pxy[8] = {12, 136, 319-75, 199, 12, 134, 319-75, 197};
-int16_t bxy[4] = {12, 197, 319-75, 199};
 int16_t lxy[4] = {0, 127, 319-75, 128};
 int16_t vxy[4] = {255, 0, 255, 199};
 

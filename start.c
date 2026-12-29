@@ -220,6 +220,18 @@ void prnt(char *s1, ...) {
    int per = 0, i = 0, j, l, len = 0, m, lines = 1;
    char buffer[30];
 
+   // Y coords are filled in later
+   // Left edge of text area: X: 12
+   // Right edge of text area: X: 250
+   int16_t pxy[8] = {
+      12, 0, 244, 0, 
+      12, 0, 244, 0
+   };
+
+   int16_t bxy[4] = {
+      12, 0, 244, 0
+   };
+
    vsf_interior(handle, 1);
    vsf_color(handle, 0);
    v_bar(handle, lxy);
@@ -247,6 +259,9 @@ void prnt(char *s1, ...) {
 
    va_start(va_args, s1);
    while (l - i > 0) {
+      // Debug
+      // Bconin(2);
+
       j = 0;
       while (s1[i] != ' ' && s1[i] != '%' && l - i > 0) {
          buffer[j++] = s1[i];
@@ -268,6 +283,7 @@ void prnt(char *s1, ...) {
          }
       }
 
+      // If we're about to exceed the right edge, move to next line
       if (len + col + per > 41) {
          col = 2;
          lines++;
@@ -278,9 +294,11 @@ void prnt(char *s1, ...) {
       
       per = 0;
 
+      // When we're about the exceed the bottom of the paper:
       if (row > 25) {
-         vs_curaddress(handle, 17, 2);
-         printf("                              ");
+         // This has no effect, but was probably supposed to clear the next line.
+         //vs_curaddress(handle, 17, 2);
+         //printf("                              ");
 
          // Interior fill style: solid
          vsf_interior(handle, 1);
@@ -288,31 +306,42 @@ void prnt(char *s1, ...) {
          // A line right under the commands box
          v_bar(handle, lxy);
 
-         // It's still 1 from before... right?
-         vsf_interior(handle, 1);
+         // It's still 1 from before... so don't need this
+         //vsf_interior(handle, 1);
+
          vsf_color(handle, 1);
 
+         // Move the scroll upward to make more room. Four moves, each being two pixels upwards.
          for (m = 0; m < 4; m++) {
             // The source rectangle is from X=12 to X=244, with the following Y-coords:
-            pxy[1] = 136 - 2 * m;
-            pxy[3] = 199 - 2 * m;
+            // pxy[1] = 136 - 2 * m;
+            // pxy[3] = 199 - 2 * m;
+            pxy[1] = 136 - 6;
+            pxy[3] = 199;
 
             // And the dest, 2 pixels higher. Indicating that we'll move up 2 pixels with each loop
             // for a total of 8.
-            pxy[5] = 134 - 2 * m;
-            pxy[7] = 197 - 2 * m;
-
-            bxy[1] = 198 - 2 * m;
-            bxy[3] = 199 - 2 * m;
+            // pxy[5] = 134 - 2 * m;
+            // pxy[7] = 197 - 2 * m;
+            pxy[5] = 134 - 6;
+            pxy[7] = 197;
 
             // 3=S-ONLY mode which means replace destination with source
             vro_cpyfm(handle, 3, pxy, &psrc, &pdes);
 
             // And then draw the bottom edge back in, blank.
+
+            // bxy[1] = 198 - 2 * m;
+            // bxy[3] = 199 - 2 * m;
+            bxy[1] = 198;
+            bxy[3] = 199;
+
             v_bar(handle, bxy);
 
+#if defined TOS_COMPAT
             // Because the PC is way faster
-            Vsync();            
+            Vsync();
+#endif
          }
 
          row = 25;
@@ -331,7 +360,11 @@ void prnt(char *s1, ...) {
             Vsync();
             vbl_animation_off();
             lines = 1;
+
+            // Overwrite the "[More]" prompt
+            // Pixel position 12,192
             vs_curaddress(handle, 25, 2);
+            // 30 characters (240 pixels)
             printf("                              ");
          }
       }
