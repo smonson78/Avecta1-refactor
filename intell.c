@@ -352,9 +352,10 @@ int setflee(int npc)
       c[18] = i;
       c[16] = (c[11] < 1 ? 1 : c[11]);
       new_c->command = ACTION_MOVE;
-      // In this case, unknown18 is a crumobj index! This corresponds with what we expect to 
-      // see in there during the stop-fleeing check.
-      new_c->unknown18 = i;
+
+      // In the case of monsters, [18] is a crumobj index. For player characters, that index is
+      // the last command performed.
+      new_c->flee_door_target_id = i;
       new_c->time_until_next_move = new_c->speed < 1 ? 1 : new_c->speed;
 
       return 1;
@@ -461,13 +462,11 @@ int setmove(int npc, int flag)
     c[15] = 9;
     c[16] = 6;
     // c[9] = crumobj[c[18]].target;
-    c[9] = crumobj[new_c->unknown18].target;
+    c[9] = crumobj[new_c->flee_door_target_id].target;
 
     new_c->command = ACTION_EXIT;
     new_c->time_until_next_move = 6;
-    // This is a bit of a concern because it doesn't seem to make sense
-    // Usually it is set to an action (verb) number.
-    new_c->target_object = crumobj[new_c->unknown18].target;
+    new_c->target_object = crumobj[new_c->flee_door_target_id].target;
 
     return ERR_SUCCESS;
   }
@@ -586,7 +585,7 @@ int setmove(int npc, int flag)
         new_c = &new_curmon[j];
 
         // if (c[0] == 0 || c[18] == 1 || c[15] != 1 || j == npc || c[30] != crum || c[39] != tar) {
-        if (new_c->in_use == 0 || new_c->unknown18 == ACTION_ATTACK 
+        if (new_c->in_use == 0 || new_c->last_command == ACTION_ATTACK 
           || new_c->command != ACTION_ATTACK || j == npc || new_c->current_room != crum || new_c->attack_target != tar) {
             continue;
         }

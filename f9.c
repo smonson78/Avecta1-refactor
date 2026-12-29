@@ -159,9 +159,9 @@ int exit_in(int pc)
 int exit_out(int pc)
 {
   uint8_t *c = curmon[pc];
-  curmon2_t *ch = &new_curmon2[pc];
+  curmon_t *ch = &new_curmon[pc];
   // int x = c[24], y = c[25];
-  int x = ch->player.x, y = ch->player.y;
+  int x = ch->x, y = ch->y;
   zline_t *z = &zline[x][y];
   
   // Player
@@ -169,19 +169,19 @@ int exit_out(int pc)
   if (pc == 0 && crumobj[c[9]].hide == -2) {
     prnt("-> %s finds the exit is locked!", pname);
     c[30] = crum;
-    ch->player.current_room = crum;
+    ch->current_room = crum;
     return 1;
   }
 
   z->monster = 0;
   // if (z[5] > 0 || new_rumdata[c[30]].is_lit) {
-  if (z->unknown5 > 0 || new_rumdata[ch->player.current_room].is_lit) {
+  if (z->unknown5 > 0 || new_rumdata[ch->current_room].is_lit) {
     Vsync();
     storsc(storbuf[pc], 16 * x, 16 * y, 1, addr);
   }
 
   c[30] = c[10];
-  ch->player.current_room = ch->player.spell_cast;
+  ch->current_room = ch->spell_cast;
 
   // if (pc != 0) {
   if (!IS_PLAYER(pc)) {
@@ -189,7 +189,7 @@ int exit_out(int pc)
     // c[30] = crumobj[z[1]][3];
     c[30] = crumobj[z->visible_object].target;
     // ch->player.current_room = crumobj[z[1]][3];
-    ch->player.current_room = crumobj[z->visible_object].target;
+    ch->current_room = crumobj[z->visible_object].target;
     
     if (mode) {
       dorep();
@@ -200,14 +200,14 @@ int exit_out(int pc)
   // // Player
   // if (pc == 0) {
     c[34] = 0;
-    ch->player.unknown34 = 0;
+    ch->unknown34 = 0;
 
     if (mode) {
       prnt("-> %s flees!", &pname[0]);
     }
 
     c[18] = 8;
-    ch->player.unknown18 = ACTION_WAIT;
+    ch->last_command = ACTION_WAIT;
   }
 
   return ERR_EXIT;

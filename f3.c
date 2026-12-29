@@ -136,7 +136,7 @@ int examine_in(int pc)
 int examine_out(int pc)
 {
   uint8_t *c = curmon[pc];
-  player_t *new_c = &players[pc];
+  curmon_t *new_c = &new_curmon[pc];
   char *w, *w1, scratch[10];
   uint8_t *t;
   curmon_t *new_t;
@@ -313,7 +313,7 @@ int examine_out(int pc)
   }
 
   c[18] = 3;
-  new_c->unknown18 = ACTION_EXAMINE;
+  new_c->last_command = ACTION_EXAMINE;
   
   return 1;
 }

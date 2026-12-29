@@ -31,7 +31,7 @@ int wait_out(int pc)
   // Players only
   if (IS_CHARACTER(pc)) {
     c[18] = 8;
-    new_c->unknown18 = ACTION_WAIT;
+    new_c->last_command = ACTION_WAIT;
   }
 
   debug_printf("< wait_out()\n");

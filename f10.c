@@ -133,13 +133,13 @@ int rob_listen_out(int pc)
   }
 
   // if (flag == 0 && c[18] != 10) {
-  if (flag == 0 && new_c->unknown18 != ACTION_ROOK_SNOOP) {
+  if (flag == 0 && new_c->last_command != ACTION_ROOK_SNOOP) {
     // prnt("-> %s has no success with the %s!", w, obj[o[0]]);
     prnt("-> %s has no success with the %s!", w, obj[o->object_id]);
   }
 
   c[18] = 10;
-  new_c->unknown18 = ACTION_ROOK_SNOOP;
+  new_c->last_command = ACTION_ROOK_SNOOP;
 
   debug_printf("< rob_listen_out()\n");
   return 1;

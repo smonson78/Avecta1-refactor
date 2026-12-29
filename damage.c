@@ -43,23 +43,26 @@ int damage(int pc, int level)
     
   int light = new_rumdata[crum].is_lit;
 
-  level -= c[12];
-  //level -= new_c->unknown12;
+  // level -= c[12];
+  level -= new_c->armour;
   level = level < 1 ? 0 : level;
 
-  old = c[1];
-  //old = new_c->damage;
+  //old = c[1];
+  old = new_c->damage;
   
   c[1] += level;
   new_c->damage += level;
   
   // Keep the smaller of the two values
-  c[1] = (c[1] > c[2] ? c[2] : c[1]);
+  c[1] = c[1] > c[2] ? c[2] : c[1];
   new_c->damage = new_c->damage > new_c->max_health ?
     new_c->max_health : new_c->damage;
 
-  if (pc > 3 && c[31] < 4 && mode) {
-    i = (c[1] * 4) / (c[2]);
+  // if (pc > 3 && c[31] < 4 && mode) {
+  if (IS_MONSTER(pc) && new_c->intelligence_routine < 4 && mode) {
+
+    // i = (c[1] * 4) / (c[2]);
+    i = (new_c->damage * 4) / new_c->max_health;
     if (i > 3) {
       c[0] = 0;
       new_c->in_use = 0;
@@ -86,13 +89,13 @@ int damage(int pc, int level)
 
   // if (pc > 3 && (c[31] > 3  || (c[38] && curmon[0][39] == pc)) && crum != 31) {
   if (IS_MONSTER(pc) && (new_c->intelligence_routine > 3 
-    || (new_c->controlled && player->unknown39 == pc)) && crum != 31) {
+    || (new_c->controlled && player->unknown39 == pc)) && crum != ROOM_REAL_LEVETH_MONOLOGUE) {
 
     // if (c[31] > 3 && c[52] == 0) {
-    if (new_c->intelligence_routine > 3 && new_c->unknown52 == 0) {
+    if (new_c->intelligence_routine > 3 && new_c->was_struck_by_player == 0) {
       
       c[52] = 1;
-      new_c->unknown52 = 1;
+      new_c->was_struck_by_player = 1;
 
       prnt("-> The %s shrieks in pain and fear!", w);
     }

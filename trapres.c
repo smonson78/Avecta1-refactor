@@ -120,7 +120,7 @@ void trapres(int pc, int type, int x, int y)
 
         // Run for the door at the bottom of the room (7, 7)
         new_c->monster.flee = 1;
-        new_c->monster.unknown18 = ACTION_ATTACK;
+        new_c->monster.last_command = ACTION_ATTACK;
         new_c->monster.dest_x = 7;
         new_c->monster.dest_y = 7;
         new_c->monster.command = ACTION_WAIT;
@@ -354,11 +354,12 @@ void trapres(int pc, int type, int x, int y)
       break;
     }
 
-    if (c[45] != OBJECT_BROADSWORD && curmon[j][52] == 0) {
+    // if (c[45] != OBJECT_BROADSWORD && curmon[j][52] == 0) {
+    if (c[45] != OBJECT_BROADSWORD && new_curmon[j].was_struck_by_player == 0) {
       prnt("-> Melkthrop laughs `You fool! You not harm Melkthrop without "
         "bad sword! Now I wait! Silly spell ends soon! Then I kill!'");
       curmon[j][52] = 1;
-      new_curmon[j].unknown52 = 1;
+      new_curmon[j].was_struck_by_player = 1;
       break;
     }
 

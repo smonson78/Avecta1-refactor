@@ -186,7 +186,12 @@ typedef struct {
   // 17
   uint8_t animation_step;
   // 18
-  uint8_t unknown18;
+  union {
+    // 18 - for players: the command just completed (to avoid repeating messages)
+    uint8_t last_command;
+    // 18 - for monsters: door object ID that is the target of a fleeing monster
+    uint8_t flee_door_target_id;
+  };
   // 19
   uint8_t magic_effect;
   // 20
@@ -278,7 +283,12 @@ typedef struct {
   // 51
   uint8_t magic_level;
   // 52
-  uint8_t unknown52;
+  union {
+    // 52 - for players:
+    uint8_t seekshard_imprinted_room;
+    // 52 - for monsters, indicating that they were damaged and already did their vocalisation:
+    uint8_t was_struck_by_player;
+  };
   // 53
   uint8_t unknown53;
   // 54

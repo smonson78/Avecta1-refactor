@@ -593,7 +593,7 @@ void rumdraw(char *pan)
 
       new_c->monster.command = ACTION_WAIT;
       new_c->monster.time_until_next_move = 1;
-      new_c->monster.unknown18 = ACTION_NOOP;
+      new_c->monster.last_command = ACTION_NOOP;
       new_c->monster.attack_target = i; // i is just the monster array index
 
       zline[x1][y1].monster = i;

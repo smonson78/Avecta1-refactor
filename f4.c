@@ -104,12 +104,12 @@ int move_out(int pc)
 
   // if (pc == 0) {
   if (IS_PLAYER(pc)) {
-    if (new_c->unknown18 != ACTION_MOVE) {
+    if (new_c->last_command != ACTION_MOVE) {
       prnt("-> %s moves...", &pname[0]);
     }
 
     c[18] = 4;
-    new_c->unknown18 = ACTION_MOVE;
+    new_c->last_command = ACTION_MOVE;
   }
 
   xroll = 2 * (x - xnow) / (1 + outside);

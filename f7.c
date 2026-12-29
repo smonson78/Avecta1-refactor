@@ -194,7 +194,7 @@ int take_drop_out(int pc)
   debug_printf("> o7\n");
 
   c[18] = 7;
-  new_c->monster.unknown18 = ACTION_TAKE_DROP;
+  new_c->monster.last_command = ACTION_TAKE_DROP;
 
   if (j > 0) {
     r = 0;

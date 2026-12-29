@@ -44,7 +44,7 @@ int search_out(int pc)
   zline_t *z;
   // uint8_t *o;
   room_object_t *object;
-  player_t *new_c = &players[pc];
+  curmon_t *new_c = &new_curmon[pc];
   char *w = pc == 0 ? &pname[0] : name[c[3]];
   uint8_t *r = putbuf;
   //int x = c[24], y = c[25];
@@ -58,7 +58,7 @@ int search_out(int pc)
 
   check_curmon("search_out start");
 
-  if (IS_PLAYER(pc) && new_c->unknown18 != ACTION_SEARCH) {
+  if (IS_PLAYER(pc) && new_c->last_command != ACTION_SEARCH) {
     prnt("-> %s searches nearby...", w);
   }
 
@@ -104,7 +104,7 @@ int search_out(int pc)
           }
         
           c[18] = 0;
-          new_c->unknown18 = ACTION_NOOP;
+          new_c->last_command = ACTION_NOOP;
           
           num++;
 
@@ -150,7 +150,7 @@ int search_out(int pc)
       }
 
       // if (z[1] != 0 && crumobj[z[1]][5] == -2 && c[18] != 6) {
-      if (z->visible_object != 0 && crumobj[z->visible_object].hide == -2 && new_c->unknown18 != ACTION_SEARCH) {
+      if (z->visible_object != 0 && crumobj[z->visible_object].hide == -2 && new_c->last_command != ACTION_SEARCH) {
         // prnt("-> %s notices the %s is locked!", w, obj[crumobj[z[1]][0]]);
         prnt("-> %s notices the %s is locked!", w, obj[crumobj[z->visible_object].object_id]);
       }
@@ -167,7 +167,7 @@ int search_out(int pc)
           prnt("-> %s discovers a hidden %s!", w, obj[object->object_id]);
           
           c[18] = 0;
-          new_c->unknown18 = ACTION_NOOP;
+          new_c->last_command = ACTION_NOOP;
 
           if (new_rumdata[crum].is_lit || zline[x + i][y + j].unknown5 > 0) {
             // blt(&bitmap[o[0]],16 * (x + i),16 * (y + j));
@@ -188,10 +188,10 @@ int search_out(int pc)
   }    
 
   // if (num == 0 && c[18] != 6 && (pc != 3 || c[38] == 1)) {
-  if (num == 0 && new_c->unknown18 != ACTION_SEARCH && (pc != 3 || new_c->controlled == 1)) {
+  if (num == 0 && new_c->last_command != ACTION_SEARCH && (pc != 3 || new_c->controlled == 1)) {
     prnt("-> %s discovers nothing.", w);
     c[18] = 6;
-    new_c->unknown18 = ACTION_SEARCH;
+    new_c->last_command = ACTION_SEARCH;
   }
 
   check_curmon("search_out end");

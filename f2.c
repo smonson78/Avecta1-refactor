@@ -833,7 +833,9 @@ int cast_out(int pc)
     case 24:  /* time to teleport */
       // no target t for teleport
 
-      if ((k = c[52]) == 0) {
+      // if ((k = c[52]) == 0) {
+      k = new_c->seekshard_imprinted_room;
+      if (k == 0) {
         prnt("-> The teleport invocator cannot find the inline mana thread!");
         break;
       }
